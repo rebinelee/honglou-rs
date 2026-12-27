@@ -1,0 +1,5 @@
+/target/
+/.tools/
+/.check/
+/book/honglou.exe
+/book/*.zip

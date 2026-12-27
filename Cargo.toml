@@ -1,0 +1,10 @@
+[package]
+name = "honglou"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.74"
+description = "石头记.rs —— 一百二十回可执行的红楼梦"
+
+[profile.release]
+strip = true
+lto = "thin"

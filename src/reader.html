@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>石头记.rs · 红楼梦</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h14"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<a href="#reading" class="skip">跳到正文</a>
+<div id="veil" hidden></div>
+<aside id="shelf" aria-label="全书导航">
+  <header class="brand">
+    <span class="seal" aria-hidden="true">石</span>
+    <div><h1>石头记<small>.rs</small></h1><p>红楼梦 · 一百二十回</p></div>
+    <button id="close" aria-label="关闭目录">×</button>
+  </header>
+  <div class="js">
+    <div class="tabs" role="group" aria-label="查阅方式">
+      <button id="toc" aria-pressed="true">回目</button><button id="traces" aria-pressed="false">线索</button>
+    </div>
+    <label class="search"><svg aria-hidden="true"><use href="#lens"/></svg>
+      <input type="search" id="query" autocomplete="off" aria-label="查回数、人物、正文或代码" placeholder="查回数、人物、正文或代码">
+    </label>
+    <div id="result" aria-live="polite"></div>
+  </div>
+  <nav aria-label="章回与线索" id="contents"></nav>
+  <button id="about" class="js">关于这部改写 <span aria-hidden="true">ⓘ</span></button>
+</aside>
+<main id="reading" tabindex="-1">
+  <div class="bar js">
+    <button id="menu" aria-expanded="false" aria-controls="shelf" aria-label="打开目录"><svg><use href="#list"/></svg></button>
+    <div class="current" id="current"></div>
+    <div class="tools">
+      <span id="counter"></span>
+      <button id="less" title="缩小字号" aria-label="缩小字号">字<sup>−</sup></button>
+      <button id="more" title="放大字号" aria-label="放大字号">字<sup>+</sup></button>
+      <button id="theme" title="切换夜读" aria-label="切换夜读" aria-pressed="false"><svg><use href="#moon"/></svg></button>
+    </div>
+    <div id="progress"></div>
+  </div>
+  <div class="paper">
+    <svg id="landscape" viewBox="0 0 1040 190" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".58"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+        <path id="ridge" d="M-150 132 Q-88 60 -30 75 L-10 66 9 64 32 44 49 51 57 49 Q86 83 111 94L128 91 153 111 166 105 191 88 200 90 212 85 233 109 253 114 Q267 132 300 135L343 159 430 170H-150Z"/>
+        <path id="near" d="M-8 56Q4 58 10 80L20 83 30 115 48 101 69 111 88 135 115 147 133 144 144 151 210 174H-8Z"/>
+        <path id="bird" d="M0 0Q6 -2 10 4Q13 -2 20 -3Q13 0 10 8Q6 2 0 0"/>
+        <g id="pines"><path d="M0 22 3 14 1 14 4 9 2 10 6 0 9 10 7 9 11 15 9 14 12 20 7 19 7 25 5 25 5 19ZM11 23 15 16 13 16 18 7 20 15 18 14 23 22 19 21 19 26H17V21Z"/></g>
+      </defs>
+      <g fill="url(#mist)">
+        <use href="#ridge" transform="translate(97 17) scale(.9 .78)" opacity=".38"/>
+        <use href="#ridge" transform="translate(930 8) scale(-.9 .9)" opacity=".42"/>
+        <use href="#ridge" opacity=".8"/>
+        <use href="#ridge" transform="translate(1042 26) scale(-.9 .86)"/>
+        <use href="#near"/><use href="#near" transform="translate(1042 30) scale(-1 .85)"/>
+      </g>
+      <g fill="currentColor">
+        <use href="#bird" transform="translate(172 50) scale(.8)" />
+        <use href="#bird" transform="translate(145 63) rotate(13) scale(.52)"/>
+        <use href="#bird" transform="translate(193 36) rotate(-9) scale(.46)"/>
+        <g opacity=".44">
+          <use href="#pines" transform="translate(28 91) scale(.6)"/>
+          <use href="#pines" transform="translate(44 79)"/><use href="#pines" transform="translate(57 98) scale(.52)"/>
+          <use href="#pines" transform="translate(109 134) scale(.48)"/>
+          <use href="#pines" transform="translate(940 125) scale(.5)"/>
+          <use href="#pines" transform="translate(979 102) scale(.74)"/><use href="#pines" transform="translate(998 96) scale(.88)"/>
+        </g>
+      </g>
+    </svg>
+    <!--BOOK-->
+    <nav class="turn js" aria-label="翻页">
+      <a id="prev"><svg><use href="#arrow"/></svg>上一回</a>
+      <span id="position"></span>
+      <a id="next">下一回<svg><use href="#arrow"/></svg></a>
+    </nav>
+  </div>
+</main>
+<dialog id="intro" aria-labelledby="about-title">
+  <form method="dialog"><button aria-label="关闭说明">×</button></form>
+  <h2 id="about-title">石头记.rs</h2>
+  <p>一块补天剩下的顽石随僧道来到人间，替绛珠记一笔泪债，也记下人情的来去。</p>
+  <p>这是《红楼梦》的缩写改编。十二卷依照<a href="https://zh.wikisource.org/wiki/紅樓夢" target="_blank" rel="noreferrer">维基文库一百二十回汇校本</a>的回次，前八卷对应前八十回，后四卷对应后四十回。回目新拟，场景与对白有改写和虚构，部分诗文、铭文沿用原著。</p>
+  <p>每一回的第二段都由 Rust 程序生成。展开源码可以看见编译过的闭包正文，程序还会将计算结果里的数字转成中文。点击“石上新刻”里的名字，可以追读来龙去脉。</p>
+  <p>按 ← 和 → 翻回，按 / 搜索。浏览器允许时，阅读位置、字号与夜读设置仅保存在本机。</p>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

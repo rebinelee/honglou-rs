@@ -1,0 +1,2068 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>石头记.rs · 红楼梦</title>
+<style>*{box-sizing:border-box}
+:root {
+  color-scheme:light;
+  --paper:#fbf8f0;--side:#f3eee2;--ink:#292c29;--soft:#706d63;
+  --stroke:#dad4c5;--red:#993929;--tint:#efded1;--sun:#d88e70;--mount:#6b8179;
+  --codebg:#222e2b;--side-w:302px;--size:20px;--bar:60px;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --kai:"STKaiti","KaiTi",var(--serif);
+}
+:root[data-night] {
+  color-scheme:dark;
+  --paper:#1c2322;--side:#171e1d;--ink:#e7e0cf;--soft:#b3b0a1;--stroke:#414840;
+  --red:#f0a18b;--tint:#42312b;--sun:#c07d62;--mount:#90a49b;--codebg:#111716;
+}
+body,h1,h2,h3,p{margin:0}
+body{font:15px/1.6 var(--sans);color:var(--ink);background:var(--paper)}
+a,button,input{color:inherit}
+button,input{font:inherit;background:none;border:none;padding:0}
+a{text-decoration:none}
+button,summary{cursor:pointer}
+button:disabled{cursor:default;opacity:.38}
+button:not(:disabled):hover,a:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+svg:not(#landscape){width:1.35em;height:1.35em;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.symbols{position:absolute!important;height:0!important;width:0!important}
+[hidden],.js,#menu,#close,.ready article:not(.on){display:none!important}
+.skip{position:absolute;left:4px;top:-8em;z-index:9;display:block;background:var(--paper);padding:8px}
+.skip:focus{top:0}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side-w);background:var(--side);border-right:1px solid var(--stroke);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:16px;padding:29px 25px 21px}
+.brand h1{font:600 32px/1.1 var(--kai);letter-spacing:.07em}
+.brand small{font:normal 21px/1.2 Georgia,serif;color:var(--red);letter-spacing:0}
+.brand p{font-size:12px;letter-spacing:.2em;margin-top:6px;color:var(--soft)}
+.seal{font:600 31px/44px var(--kai);padding:0 6px;text-align:center;transform:rotate(-4deg);background:#a64030;color:#fff2dc;border:1px solid #a64030;box-shadow:inset 0 0 0 2px #a64030,inset 0 0 0 3px #f8d3ad;border-radius:5px 3px 6px 4px}
+.ready aside>.js:not(button){display:block!important;padding:0 22px}
+.tabs{display:flex;border-bottom:1px solid var(--stroke);margin-bottom:14px}
+.tabs button{flex:1;height:40px;letter-spacing:.24em;color:var(--soft)}
+.tabs [aria-pressed=true]{color:var(--red);box-shadow:0 2px 0 var(--red);font-weight:600}
+.search{display:flex;align-items:center;gap:9px;border:1px solid var(--stroke);padding:8px 11px;background:var(--paper);border-radius:5px;font-size:13px;color:var(--soft)}
+.search input{min-width:0;flex:1;color:var(--ink);outline:none}
+.search input::placeholder{color:var(--soft)}
+.search:focus-within{border-color:var(--red)}
+#result:not(:empty){font-size:13px;color:var(--soft);margin:12px 0 0}
+#result button{color:var(--red);margin-right:8px}
+#contents{overflow:auto;overscroll-behavior:contain;margin-top:12px;padding:0 14px 20px;flex:1;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+#contents summary{padding:12px 9px;display:flex;align-items:center;gap:12px;font:600 18px/1.1 var(--kai)}
+#contents details{border-bottom:1px solid var(--stroke);padding:3px 0}
+#contents details[open]{padding-bottom:11px}
+#contents details[open] summary{color:var(--red)}
+#contents summary span{color:var(--soft);font:12px var(--sans);min-width:37px}
+#contents summary::after{content:'＋';font:16px var(--sans);margin-left:auto;color:var(--soft)}
+#contents details[open] summary:after{content:'−'}
+.entry{display:flex;gap:13px;align-items:flex-start;justify-content:flex-start;padding:9px 13px 9px 11px;font:16px/1.5 var(--serif);border-radius:3px}
+.entry .digit{min-width:32px;color:var(--soft);font:15px/24px Georgia,serif;font-variant-numeric:tabular-nums}
+.entry [lang]{display:flex;flex-direction:column;letter-spacing:.1em}
+.entry:hover,#contents .tag:hover{background:color-mix(in srgb,var(--stroke) 35%,transparent)}
+.entry[aria-current]{color:var(--red);box-shadow:inset 3px 0 var(--red);background:var(--tint)}
+.entry[aria-current] .digit{color:inherit}
+.entry small{font:13px/1.65 var(--sans);margin-top:4px;letter-spacing:0;color:var(--soft)}
+.division{font-size:12px;letter-spacing:.24em;color:var(--soft);margin:18px 10px 8px}
+#contents .tag{width:100%;text-align:left;padding:9px 12px;display:flex;justify-content:space-between;border-radius:4px}
+.tag small{color:var(--soft);font:15px Georgia,serif}
+.ready #about{margin:0;display:flex!important;justify-content:space-between;align-items:center;border-top:1px solid var(--stroke);padding:14px 24px;font-size:13px;color:var(--soft)}
+.ready #about:hover{color:var(--red)}
+main{margin-left:var(--side-w);outline:0}
+.ready .bar{position:sticky;top:0;z-index:3;height:var(--bar);display:flex!important;justify-content:space-between;align-items:center;background:var(--paper);padding:0 4.2%;border-bottom:1px solid var(--stroke);color:var(--soft)}
+#progress{position:absolute;height:2px;background:var(--red);bottom:-1px;left:0}
+.tools{display:flex;align-items:center;gap:4px}
+.tools button,#menu,#close{width:38px;height:38px;align-items:center;justify-content:center}
+.tools button{display:flex}
+.tools sup{font:15px/1 Georgia,serif;position:relative;top:-.25em}
+#counter{font:15px/1.5 Georgia,serif;letter-spacing:.08em;margin-right:12px;padding-right:20px;border-right:1px solid var(--stroke)}
+#current{font:17px var(--kai);letter-spacing:.08em}
+.paper{position:relative;isolation:isolate;padding:0 clamp(24px,6vw,90px) 44px;max-width:1350px;margin:auto}
+.paper::before{content:'';position:absolute;right:13.4%;top:43px;width:clamp(30px,5.2%,54px);aspect-ratio:1;border-radius:50%;background:var(--sun);opacity:.83;z-index:-2}
+#landscape{position:absolute;left:0;right:0;top:7px;width:100%;height:188px;z-index:-1;color:var(--mount);opacity:.86}
+article,.turn{max-width:740px;margin:auto}
+article{scroll-margin-top:calc(var(--bar) + 6px)}
+article header{text-align:center;padding:48px 0 37px}
+.number{font:17px var(--kai);color:var(--red);letter-spacing:.25em;display:flex;gap:18px;justify-content:center;align-items:center}
+.number:before,.number:after{content:'';width:42px;height:1px;background:var(--red);opacity:.53}
+article h2{font:600 clamp(25px,2.4vw,36px)/1.55 var(--kai);letter-spacing:.065em;margin:11px 0 10px;display:flex;justify-content:center;gap:.8em}
+.place{font:14px var(--sans);letter-spacing:.17em;color:var(--soft)}
+.story{font:var(--size)/2.06 var(--serif);letter-spacing:.039em;text-align:justify;line-break:strict;overflow-wrap:break-word}
+.story p{text-indent:2em;margin:0 0 .9em}
+.story p:last-child:after{content:"◆";font:10px var(--sans);vertical-align:middle;color:var(--red);margin-left:.8em}
+article details{border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);margin:32px 0 23px}
+article summary{display:flex;align-items:center;gap:12px;font:14px/1.6 var(--sans);padding:15px 2px}
+article summary:before{content:'{ }';font:600 17px/1 Georgia,serif;color:var(--red)}
+article summary:after{content:'＋';margin-left:auto;font-size:18px;color:var(--red)}
+article details[open] summary:after{content:'−'}
+.note{font:17px/1.7 var(--kai);margin:2px 0 18px;padding:3px 15px;border-left:2px solid var(--red);overflow-wrap:anywhere}
+.note b{color:var(--red);margin-right:12px;letter-spacing:.12em}
+pre{font:14px/1.88 Consolas,"SFMono-Regular",var(--sans);background:var(--codebg);padding:19px 24px;border-radius:5px;color:#f1eddf;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 21px;tab-size:4}
+code{font:inherit}
+.kw{color:#ffc0a2}.str{color:#c0debd}.num{color:#f5d186}.fun{color:#96d3e1}
+.tracks{font-size:14px;color:var(--soft)}
+.tracks h3{font:600 17px var(--kai);color:var(--ink);letter-spacing:.12em;margin:0 0 10px}
+.tracks>div{display:flex;align-items:baseline;gap:10px;margin:7px 0}
+.thread{color:var(--red);border-bottom:1px dotted var(--red);flex:none}
+.thread:hover{border-bottom-style:solid}
+.ready .turn{display:flex!important;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--stroke);color:var(--soft);font:17px/1.5 var(--kai)}
+.turn a{display:flex;align-items:center;gap:10px;color:var(--red);padding:9px 0}
+.turn a:not([href]){visibility:hidden}
+#prev svg{transform:scaleX(-1)}
+#intro{font:17px/1.9 var(--serif);width:min(530px,92%);padding:30px;background:var(--paper);border:1px solid var(--stroke);border-radius:6px;color:var(--ink)}
+#intro::backdrop,#veil{background:#151c1b75}
+#intro form{float:right;line-height:1}
+#intro button,#close{font:26px/1 var(--sans)}
+#intro p{margin-top:12px}
+#intro a{color:var(--red);text-decoration:underline}
+@media(max-width:1000px){
+  :root{--side-w:260px}
+  .paper{padding-inline:5vw}
+  .brand{padding-left:22px}
+  article h2{font-size:clamp(22px,2.8vw,28px)}
+}
+@media(max-width:840px){
+  :root{--bar:52px;--side-w:min(320px,89vw)}
+  main{margin-left:0}
+  aside{display:none}
+  .open aside,#close,#menu{display:flex!important}
+  .open{overflow:hidden}
+  #veil{position:fixed;inset:0;z-index:4}
+  .brand{padding:19px 20px 12px}
+  #close{margin-left:auto}
+  #current{margin:0 auto 0 8px;font-size:15px}
+  .ready .bar{padding-inline:10px}
+  article h2{font-size:clamp(23px,3.9vw,30px)}
+}
+@media(max-width:590px){
+  #counter{display:none}
+  .paper{padding:0 6% 30px}
+  article header{padding:33px 0 29px}
+  article h2{flex-direction:column;gap:0;font-size:26px;line-height:1.48;letter-spacing:.12em}
+  #landscape{height:154px;top:21px}
+  .paper::before{right:9%;top:55px}
+  .number{font-size:15px}
+  .place{font-size:12px}
+  .story{font-size:calc(var(--size) - 1px);line-height:1.98;letter-spacing:.02em}
+  .tools{gap:0}
+  pre{font-size:13px;padding:13px}
+  .tracks{font-size:13px}
+  .tools button{width:34px}
+  #current{letter-spacing:0;white-space:nowrap}
+  #menu{flex-shrink:0}
+}
+@media print{
+  aside,#veil,.ready .turn,.ready .bar,article details,.tracks,#landscape{display:none!important}
+  main{margin:0}
+  .paper{padding:0}
+  .paper:before{content:none}
+  .ready article:not(.on),article{display:block!important;color:#111;break-before:page}
+  article header{padding:0 0 20px}
+  .story{font-size:13pt;line-height:1.8}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h14"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<a href="#reading" class="skip">跳到正文</a>
+<div id="veil" hidden></div>
+<aside id="shelf" aria-label="全书导航">
+  <header class="brand">
+    <span class="seal" aria-hidden="true">石</span>
+    <div><h1>石头记<small>.rs</small></h1><p>红楼梦 · 一百二十回</p></div>
+    <button id="close" aria-label="关闭目录">×</button>
+  </header>
+  <div class="js">
+    <div class="tabs" role="group" aria-label="查阅方式">
+      <button id="toc" aria-pressed="true">回目</button><button id="traces" aria-pressed="false">线索</button>
+    </div>
+    <label class="search"><svg aria-hidden="true"><use href="#lens"/></svg>
+      <input type="search" id="query" autocomplete="off" aria-label="查回数、人物、正文或代码" placeholder="查回数、人物、正文或代码">
+    </label>
+    <div id="result" aria-live="polite"></div>
+  </div>
+  <nav aria-label="章回与线索" id="contents"></nav>
+  <button id="about" class="js">关于这部改写 <span aria-hidden="true">ⓘ</span></button>
+</aside>
+<main id="reading" tabindex="-1">
+  <div class="bar js">
+    <button id="menu" aria-expanded="false" aria-controls="shelf" aria-label="打开目录"><svg><use href="#list"/></svg></button>
+    <div class="current" id="current"></div>
+    <div class="tools">
+      <span id="counter"></span>
+      <button id="less" title="缩小字号" aria-label="缩小字号">字<sup>−</sup></button>
+      <button id="more" title="放大字号" aria-label="放大字号">字<sup>+</sup></button>
+      <button id="theme" title="切换夜读" aria-label="切换夜读" aria-pressed="false"><svg><use href="#moon"/></svg></button>
+    </div>
+    <div id="progress"></div>
+  </div>
+  <div class="paper">
+    <svg id="landscape" viewBox="0 0 1040 190" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".58"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+        <path id="ridge" d="M-150 132 Q-88 60 -30 75 L-10 66 9 64 32 44 49 51 57 49 Q86 83 111 94L128 91 153 111 166 105 191 88 200 90 212 85 233 109 253 114 Q267 132 300 135L343 159 430 170H-150Z"/>
+        <path id="near" d="M-8 56Q4 58 10 80L20 83 30 115 48 101 69 111 88 135 115 147 133 144 144 151 210 174H-8Z"/>
+        <path id="bird" d="M0 0Q6 -2 10 4Q13 -2 20 -3Q13 0 10 8Q6 2 0 0"/>
+        <g id="pines"><path d="M0 22 3 14 1 14 4 9 2 10 6 0 9 10 7 9 11 15 9 14 12 20 7 19 7 25 5 25 5 19ZM11 23 15 16 13 16 18 7 20 15 18 14 23 22 19 21 19 26H17V21Z"/></g>
+      </defs>
+      <g fill="url(#mist)">
+        <use href="#ridge" transform="translate(97 17) scale(.9 .78)" opacity=".38"/>
+        <use href="#ridge" transform="translate(930 8) scale(-.9 .9)" opacity=".42"/>
+        <use href="#ridge" opacity=".8"/>
+        <use href="#ridge" transform="translate(1042 26) scale(-.9 .86)"/>
+        <use href="#near"/><use href="#near" transform="translate(1042 30) scale(-1 .85)"/>
+      </g>
+      <g fill="currentColor">
+        <use href="#bird" transform="translate(172 50) scale(.8)" />
+        <use href="#bird" transform="translate(145 63) rotate(13) scale(.52)"/>
+        <use href="#bird" transform="translate(193 36) rotate(-9) scale(.46)"/>
+        <g opacity=".44">
+          <use href="#pines" transform="translate(28 91) scale(.6)"/>
+          <use href="#pines" transform="translate(44 79)"/><use href="#pines" transform="translate(57 98) scale(.52)"/>
+          <use href="#pines" transform="translate(109 134) scale(.48)"/>
+          <use href="#pines" transform="translate(940 125) scale(.5)"/>
+          <use href="#pines" transform="translate(979 102) scale(.74)"/><use href="#pines" transform="translate(998 96) scale(.88)"/>
+        </g>
+      </g>
+    </svg>
+    <article id="ch-1" data-volume="石头下山" data-people="顽石、神瑛侍者、绛珠草、甄士隐、英莲、贾雨村">
+<header><span class="number">第一回</span><h2><span>补天单剩无名石</span><span>看灯偏丢掌上珠</span></h2><div class="place">青埂峰·姑苏</div></header>
+<div class="story"><p>天补好了。女娲收工那日，我在山脚下等她来搬，等到身下的小草从我肩上探出头。上头云来云去，严丝合缝。我头一回知道，天底下最叫人难过的事，是天一点也不缺。</p><p>补天用了三万六千五百块。我就是多出来的第三万六千五百零一块。一僧一道经过，把我缩到掌心大，说神瑛侍者要下凡，他从前浇灌过的那株绛珠草也要跟着去，把受过的甘露用一生的眼泪还清。我忙说，捎上我，我去替她记账。</p><p>姑苏有位甄士隐，能把五十两银子送给落魄的贾雨村，却没能把女儿英莲从灯市上找回来。到了三月，隔壁葫芦庙失火，连家也烧了。道人唱着歌打门前过，他跟了去。烧焦的门框上，还剩一道给小姑娘量身高时刻下的横线。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>范围 1..=36_501 包含末数。next_back() 从末尾取出我，余下的恰够补天。</p><pre><code>let mut 炼成 = 1..=36_501;
+梦.项上 = 炼成.next_back().map(|序| 顽石 { 序 });
+梦.记(&quot;通灵玉&quot;, &quot;青埂峰下，随僧道入世&quot;);
+梦.记(&quot;英莲&quot;, &quot;元宵走失&quot;);
+format!(&quot;补天用了{}块。我就是多出来的第{}块。一僧一道经过，把我缩到掌心大，说神瑛侍者要下凡，他从前浇灌过的那株绛珠草也要跟着去，把受过的甘露用一生的眼泪还清。我忙说，捎上我，我去替她记账。&quot;, 炼成.count(), 梦.项上.as_ref().unwrap().序)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">通灵玉</button><span>青埂峰下，随僧道入世</span></div>
+<div><button type="button" class="thread">英莲</button><span>元宵走失</span></div>
+</div>
+</article>
+<article id="ch-2" data-volume="石头下山" data-people="林黛玉、贾敏、贾雨村、冷子兴、贾宝玉">
+<header><span class="number">第二回</span><h2><span>客谈两府一杯冷</span><span>女别孤城半幅帆</span></h2><div class="place">扬州·村肆</div></header>
+<div class="story"><p>贾雨村做官又丢官，流落扬州，教林家一个小姑娘读书。她念到一个字，总要拐个弯。母亲贾敏在世时，先生只当她乡音重。等白幔挂起来，才听出那一拐原是避讳。</p><p>“密而好学。”黛玉念完，抬头看门口。这一回，再没有人从帘子后面夸她念得好了。</p><p>村肆里，冷子兴摆两只杯子作宁荣二府，顺手在桌上一抹，便是两家翻不完的账。他说那荣府有个宝玉，生下来嘴里衔着玉。说的便是我。席散时，林家的船已在收缆，箱子里装着半部没念完的书。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>replace 另造一份书声。改的是念出来的字，课本里母亲的名讳还在。</p><pre><code>let 课本 = &quot;敏而好学&quot;;
+let 书声 = 课本.replace('敏', &quot;密&quot;);
+梦.记(&quot;林黛玉&quot;, &quot;扬州丧母，外祖家来接&quot;);
+format!(&quot;“{书声}。”黛玉念完，抬头看门口。这一回，再没有人从帘子后面夸她念得好了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>扬州丧母，外祖家来接</span></div>
+</div>
+</article>
+<article id="ch-3" data-volume="石头下山" data-people="林黛玉、贾宝玉、贾母、王熙凤">
+<header><span class="number">第三回</span><h2><span>穿堂步步随人走</span><span>见面偏偏似旧交</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>黛玉进京，沿路都有人替她决定从哪一扇门进去，在哪一张椅子上坐。外祖母一把搂住她，哭得满屋人都陪着落泪。忽然廊下一串笑，凤姐到了。黛玉暗暗松了一口气，原来这里也许人先出声。</p><p>晚来那少年一见她，便认作旧相识。一问，两个人里，独贾宝玉衔玉而生。他登时变了脸，把我往地下一摔。</p><p>我挨了这一下，倒很喜欢他。人家都嫌天底下的好东西分得少，独他嫌自己多了一件。夜里隔着碧纱橱，黛玉为摔玉的事偷偷哭。我的账簿头一行便洇了，往后再也分不清谁欠谁。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>as_ref() 只借玉看一眼。find_map 留下持玉人的名字，手便腾出来记账了。</p><pre><code>let 初见 = [&quot;林黛玉&quot;, &quot;贾宝玉&quot;];
+let 随身玉 = [None, 梦.项上.as_ref()];
+let 独有 = 初见.into_iter().zip(随身玉).find_map(|(人, 玉)| 玉.map(|_| 人)).unwrap();
+梦.记(&quot;林黛玉&quot;, &quot;住进贾母碧纱橱&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;初见黛玉，被摔在地&quot;);
+format!(&quot;晚来那少年一见她，便认作旧相识。一问，两个人里，独{独有}衔玉而生。他登时变了脸，把我往地下一摔。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>住进贾母碧纱橱</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>初见黛玉，被摔在地</span></div>
+</div>
+</article>
+<article id="ch-4" data-volume="石头下山" data-people="贾雨村、英莲、薛蟠、冯渊、门子">
+<header><span class="number">第四回</span><h2><span>旧雨重逢堂下吏</span><span>新官轻放案中人</span></h2><div class="place">应天府</div></header>
+<div class="story"><p>冯渊为买一个被拐的姑娘，特意挑了个好日子，打算郑重接她过门。这几日的工夫，拐子又把她卖给薛蟠。两家争人，冯渊倒下去，再没起来。新到任的贾雨村要发签，堂下人朝他挤了挤眼。</p><p>小门子摊开一张纸。雨村从头查到“薛”字，笔便停了。门子还认得那姑娘眉心的胭脂痣。正是当年恩人家的英莲。</p><p>说来也怪，知道得越明白，案子断得越糊涂。凶手活着出了城，供词上却已死了。薛家带着姑娘进京住进梨香院。雨村送走了门子，也就送走了最后一个会当面叫他穷书生的人。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>starts_with 拿四个姓对照被告名字的头一个字。案情还没读到，笔先停了。</p><pre><code>let 护官符 = ['贾', '史', '王', '薛'];
+let 被告 = &quot;薛蟠&quot;;
+let 有靠山 = 被告.starts_with(护官符);
+梦.记(&quot;英莲&quot;, &quot;随薛家入京&quot;);
+format!(&quot;小门子摊开一张纸。雨村从头查到“{}”字，笔便停了。门子还认得那姑娘眉心的胭脂痣。正是当年恩人家的英莲。&quot;, if 有靠山 { &quot;薛&quot; } else { &quot;末&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">英莲</button><span>随薛家入京</span></div>
+</div>
+</article>
+<article id="ch-5" data-volume="石头下山" data-people="贾宝玉、秦可卿、警幻仙姑、林黛玉、薛宝钗">
+<header><span class="number">第五回</span><h2><span>午睡误翻千日簿</span><span>曲终难认眼前人</span></h2><div class="place">太虚幻境</div></header>
+<div class="story"><p>宁府的梅花开了。宝玉困得撑不住，在秦可卿房里打个盹。醒来似的走出好远，竟走到一排大橱跟前。那里的姑娘们还没过完一生，书倒已经装订停当。</p><p>翻到正册，头一页画着雪底的簪，林间的带。他想把这页揭开，瞧瞧背面各写了谁的名字。纸太薄，两个人怎么也揭不开。</p><p>警幻又叫人演了一场《红楼梦》。宝玉听得闷，偏要到外面走走，走到迷津边上，一脚踏空，喊着可卿惊醒。窗外有人答应。一个才在梦里听见的名字，怎么就在门外站着？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>nth 从零数，nth(2) 越过两册，刚好翻到正册。钗黛合在同一幅画里。</p><pre><code>let 册 = [&quot;又副册&quot;, &quot;副册&quot;, &quot;正册&quot;];
+let 图 = [&quot;霁月与乌云&quot;, &quot;枯池与败莲&quot;, &quot;雪底的簪，林间的带&quot;];
+let mut 翻页 = 册.into_iter().zip(图);
+let (册名, 画) = 翻页.nth(2).unwrap();
+梦.记(&quot;金陵册&quot;, &quot;太虚翻阅，有眼不识&quot;);
+format!(&quot;翻到{册名}，头一页画着{画}。他想把这页揭开，瞧瞧背面各写了谁的名字。纸太薄，两个人怎么也揭不开。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金陵册</button><span>太虚翻阅，有眼不识</span></div>
+</div>
+</article>
+<article id="ch-6" data-volume="石头下山" data-people="贾宝玉、袭人、刘姥姥、板儿、王熙凤、周瑞家的">
+<header><span class="number">第六回</span><h2><span>寒门围坐愁冬炭</span><span>暖阁闲谈赠白银</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>宝玉把梦里的事悄悄告诉袭人。从这天起，两个人有了一桩别人问不出来的秘密。墙外天冷了，狗儿一家围着没有炭火的火盆商量过冬。刘姥姥说，既然炕上坐不出一文钱，不如往城里走。她牵着板儿去认一门隔了几层的亲戚，教了一路的话，临到门口，孩子全忘了。</p><p>凤姐正听管事回话，屋角一架自鸣钟磕答磕答，倒替姥姥把心跳数了出来。好容易开了口，凤姐叫平儿包了二十两银子，另添一吊钱雇车。</p><p>姥姥把银子贴身揣着。回去的车上，板儿问方才那位奶奶叫什么。她一笔一画在孩子手上写了个凤字。我的账上从此多了一笔，许多年没人来收，连给钱的也忘了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>Some(20) 存进贯穿全书的“梦”。此刻谁也不晓得，这二十两要记到第一百十九回。</p><pre><code>let 冬衣钱 = 20;
+梦.恩银 = Some(冬衣钱);
+梦.记(&quot;刘姥姥&quot;, &quot;一进荣府，受银二十两&quot;);
+format!(&quot;凤姐正听管事回话，屋角一架自鸣钟磕答磕答，倒替姥姥把心跳数了出来。好容易开了口，凤姐叫平儿包了{冬衣钱}两银子，另添一吊钱雇车。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">刘姥姥</button><span>一进荣府，受银二十两</span></div>
+</div>
+</article>
+<article id="ch-7" data-volume="石头下山" data-people="薛宝钗、香菱、周瑞家的、林黛玉、秦钟、贾宝玉">
+<header><span class="number">第七回</span><h2><span>宫花送尽余双朵</span><span>书友新交约一窗</span></h2><div class="place">梨香院·宁国府</div></header>
+<div class="story"><p>周瑞家的往梨香院回话，见宝钗犯了旧疾，听了一副要凑齐四季花蕊的方子。门口有个姑娘，生得齐整，问她小时候的事，一概摇头。如今大家唤她香菱。我认得那一点痣。</p><p>薛姨妈托带的宫花，三春各一对，凤姐四枝。走到黛玉这里，匣中恰剩两枝。黛玉只问，别人都有了么？</p><p>那人照实答。花原是一样的，偏走出个先后来。宁府那头，宝玉见了可卿的弟弟秦钟，两人互相羡慕了一番衣裳与风度，竟越看自己越不顺眼。约好同窗去，才又一齐高兴起来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>for 依次减掉送出的份数。运算只会算剩几枝，黛玉在意的却是先送给了谁。</p><pre><code>let mut 宫花 = 12;
+for 份 in [2, 2, 2, 4] {
+    宫花 -= 份;
+}
+梦.记(&quot;英莲&quot;, &quot;梨香院，唤作香菱&quot;);
+梦.记(&quot;宫花&quot;, &quot;最后两枝到了黛玉手中&quot;);
+format!(&quot;薛姨妈托带的宫花，三春各一对，凤姐四枝。走到黛玉这里，匣中恰剩{宫花}枝。黛玉只问，别人都有了么？&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">英莲</button><span>梨香院，唤作香菱</span></div>
+<div><button type="button" class="thread">宫花</button><span>最后两枝到了黛玉手中</span></div>
+</div>
+</article>
+<article id="ch-8" data-volume="石头下山" data-people="贾宝玉、薛宝钗、林黛玉、晴雯、李嬷嬷">
+<header><span class="number">第八回</span><h2><span>金锁玉文成一对</span><span>枫露茶香惹闲愁</span></h2><div class="place">梨香院·绛芸轩</div></header>
+<div class="story"><p>宝玉去探宝钗的病。她要看我，先把我托在手心，低声念了两遍。莺儿在一旁抿着嘴笑，叫姑娘也把领子里那件东西拿出来。金锁贴着肌肤，取出来竟和我一样暖。</p><p>“莫失莫忘”对“不离不弃”，“仙寿恒昌”对“芳龄永继”。八个字各有了伴儿。黛玉恰在这时打帘进来，说一声来得不巧。</p><p>回到自己屋里，宝玉给晴雯留的豆腐皮包子叫奶妈拿了，早起沏的枫露茶也进了奶妈肚里。他摔了杯子。白日里大人们能把两个素不相识的物件配得严丝合缝，怎么连一口茶要留给谁，都记不住？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>zip 将两列铭文逐一配对。它只管次序相合，从没问过戴它们的人。</p><pre><code>let 玉文 = [&quot;莫失莫忘&quot;, &quot;仙寿恒昌&quot;];
+let 锁文 = [&quot;不离不弃&quot;, &quot;芳龄永继&quot;];
+let 对句 = 玉文.into_iter().zip(锁文).map(|(上, 下)| format!(&quot;“{上}”对“{下}”&quot;)).collect::&lt;Vec&lt;_&gt;&gt;();
+梦.记(&quot;金玉&quot;, &quot;梨香院初对铭文&quot;);
+format!(&quot;{}。八个字各有了伴儿。黛玉恰在这时打帘进来，说一声来得不巧。&quot;, 对句.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金玉</button><span>梨香院初对铭文</span></div>
+</div>
+</article>
+<article id="ch-9" data-volume="石头下山" data-people="贾宝玉、秦钟、茗烟、金荣、贾瑞">
+<header><span class="number">第九回</span><h2><span>一堂砚墨飞如雨</span><span>两处亲疏判有声</span></h2><div class="place">贾氏家塾</div></header>
+<div class="story"><p>宝玉出门上学，向黛玉辞行，叫她等自己回来再吃晚饭。到学堂才知道这里也分远近。先生有事，留下贾瑞管着。贾瑞的眼睛生得奇，和薛蟠要好的人坐在跟前，他倒看不见。</p><p>金荣攀扯秦钟，茗烟替主人出头。一句闲话、一声骂、一方砚、一根门闩，越飞越重。墨汁溅到书页上，满纸圣贤都长出了胡子。</p><p>李贵赶来收拾，末了金荣给秦钟磕头赔罪。出门一看，日头还高。进学堂前人人说要念书，打完这一架，倒真有个人念着书里的道理回家去了。那人是金荣。他一路念的是，凭什么？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>Vec 可以随时添东西。extend 一次把三样东西接到末尾，闲话便滚成了一场架。</p><pre><code>let mut 乱局 = vec![&quot;一句闲话&quot;];
+乱局.extend([&quot;一声骂&quot;, &quot;一方砚&quot;, &quot;一根门闩&quot;]);
+梦.记(&quot;家塾&quot;, &quot;金荣赔礼，暂时散学&quot;);
+format!(&quot;金荣攀扯秦钟，茗烟替主人出头。{}，越飞越重。墨汁溅到书页上，满纸圣贤都长出了胡子。&quot;, 乱局.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家塾</button><span>金荣赔礼，暂时散学</span></div>
+</div>
+</article>
+<article id="ch-10" data-volume="石头下山" data-people="金荣、金寡妇、秦可卿、尤氏、张友士">
+<header><span class="number">第十回</span><h2><span>薄面一层遮旧恨</span><span>病根数语动深闺</span></h2><div class="place">宁国府</div></header>
+<div class="story"><p>金荣回家愤愤地摔书。母亲只消提一句，出去另请个先生要多少钱，他便低头洗脸去了。倒是他姑妈听说侄儿受了委屈，换上出门衣裳，直奔宁府，要寻秦钟的姐姐理论。</p><p>尤氏迎出来，一见面便说儿媳妇几个月没吃好一顿饭了。姑妈这句话到唇边转了个向，成了“可请了好大夫没有？”</p><p>张友士来诊脉，隔着帐子说起病人的性情，说她心细，事事要强，别人多说一句，她便多想一夜。帐内静着。满屋子的人第一次听见有人把可卿夸了半辈子的好处，一件件数作了病因。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>filter 把不合时宜的原话挡在嘴里，unwrap_or 再换上一句客气话。</p><pre><code>let 原话 = Some(&quot;我来讨个公道&quot;);
+let 听说可卿病了 = true;
+let 出口 = 原话.filter(|_| !听说可卿病了).unwrap_or(&quot;可请了好大夫没有&quot;);
+梦.记(&quot;秦可卿&quot;, &quot;卧病，张友士诊脉&quot;);
+format!(&quot;尤氏迎出来，一见面便说儿媳妇几个月没吃好一顿饭了。姑妈这句话到唇边转了个向，成了“{出口}？”&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">秦可卿</button><span>卧病，张友士诊脉</span></div>
+</div>
+</article>
+<article id="ch-11" data-volume="灯火造园" data-people="王熙凤、秦可卿、贾敬、贾瑞">
+<header><span class="number">第十一回</span><h2><span>满园贺寿花偏瘦</span><span>一径回廊客自迷</span></h2><div class="place">会芳园</div></header>
+<div class="story"><p>宁府替贾敬做寿，寿星却在道观里，不肯见客。戏台上锣鼓正响，凤姐抽身往可卿房里去。还没进门，先把脸上的笑匀了一匀，免得叫病人看出自己有多吃惊。</p><p>凤姐说了三句，可卿句句先叫一声“婶子”。到第三声，两个人都明白了，往下的话再不说也罢。</p><p>从天香楼下绕出来，凤姐拿帕子按着眼角。假山背后闪出个贾瑞，满面堆欢，认准她那微红的一双眼睛是为他生的。世上竟有这样省事的看客，看谁都像照镜子。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>问候和回话各放在一行。第一行字字不同，第二行的第三声，仍和头一声一样。</p><pre><code>let 问候 = [&quot;今儿好些么&quot;, &quot;想吃些什么&quot;, &quot;过两日我再来&quot;];
+let 回话 = [&quot;婶子&quot;, &quot;婶子&quot;, &quot;婶子&quot;];
+梦.记(&quot;秦可卿&quot;, &quot;凤姐探病，约定再来&quot;);
+format!(&quot;凤姐说了{}句，可卿句句先叫一声“{}”。到第三声，两个人都明白了，往下的话再不说也罢。&quot;, 问候.len(), 回话[2])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">秦可卿</button><span>凤姐探病，约定再来</span></div>
+</div>
+</article>
+<article id="ch-12" data-volume="灯火造园" data-people="贾瑞、王熙凤、跛足道人、林黛玉">
+<header><span class="number">第十二回</span><h2><span>穿堂两夜风欺客</span><span>宝鉴双面梦欺人</span></h2><div class="place">荣府夹道·贾宅</div></header>
+<div class="story"><p>凤姐约贾瑞夜里在穿堂等她。头一回，他叫两扇锁住的门关了一宿。第二回，候着他的有两个要钱的后生。病倒以后，家里东借西借给他配药，他躺在枕上，仍在替那两次失约编派缘故。</p><p>跛足道人送来一面镜子，嘱咐只许看背面。眼前是白骨。翻个面，便是招手的凤姐。贾瑞把医嘱翻了过去。</p><p>后来镜子照着空床，家人骂它害人，要烧。道人抢了去。就在这阵子，扬州来的书信催黛玉回去看父亲。我忽觉镜背也有镜背的苦处，有人宁可连夜赶几千里路，只为再看一眼日渐消瘦的真容。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>把镜面编作零和一。每做一次 ^= 1，最低一位翻转，眼前就换一幅景象。</p><pre><code>let 风月鉴 = [&quot;白骨&quot;, &quot;招手的凤姐&quot;];
+let mut 面 = 0;
+let 初看 = 风月鉴[面];
+面 ^= 1;
+梦.记(&quot;风月鉴&quot;, &quot;贾瑞只肯看正面&quot;);
+format!(&quot;跛足道人送来一面镜子，嘱咐只许看背面。眼前是{初看}。翻个面，便是{}。贾瑞把医嘱翻了过去。&quot;, 风月鉴[面])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">风月鉴</button><span>贾瑞只肯看正面</span></div>
+</div>
+</article>
+<article id="ch-13" data-volume="灯火造园" data-people="秦可卿、王熙凤、贾珍、贾蓉">
+<header><span class="number">第十三回</span><h2><span>梦嘱田庄留后路</span><span>醒闻云板报凶音</span></h2><div class="place">宁国府</div></header>
+<div class="story"><p>凤姐梦见可卿来辞行，衣裳整整齐齐，一点病容也没有。她挨床沿坐下，掰着指头算，趁家里还有钱，置些田地，祭祀有了着落，败落下来的孩子也好有书念。说到眼前一桩喜事，远处云板连叩四下。</p><p>可卿死了。贾珍替儿子贾蓉捐了个官，又找来一副难得的棺木。我拿梦里的单子对着账看，她嘱咐的那两样，一样也没找着。</p><p>宁府乱作一团，贾珍亲自来请凤姐主持。天刚擦黑，她便接过了对牌。小小两片东西一碰，那位捧着旧账簿的媳妇立刻站直了。凤姐笑起来。梦里没说完的那桩喜事，暂且搁下了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>all 逐项核对。若梦里每件事都没在支出里出现，遗策就全落了空。</p><pre><code>let 遗策 = [&quot;祭田&quot;, &quot;家塾&quot;];
+let 支出 = [&quot;樯木棺&quot;, &quot;龙禁尉&quot;];
+let 落空 = 遗策.iter().all(|事| !支出.contains(事));
+梦.记(&quot;秦可卿&quot;, &quot;辞世，托梦置田&quot;);
+梦.记(&quot;王熙凤&quot;, &quot;借得宁府对牌&quot;);
+format!(&quot;可卿死了。贾珍替儿子贾蓉捐了个官，又找来一副难得的棺木。我拿梦里的单子对着账看，{}。&quot;, if 落空 { &quot;她嘱咐的那两样，一样也没找着&quot; } else { &quot;总算有一笔合了她的心意&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">秦可卿</button><span>辞世，托梦置田</span></div>
+<div><button type="button" class="thread">王熙凤</button><span>借得宁府对牌</span></div>
+</div>
+</article>
+<article id="ch-14" data-volume="灯火造园" data-people="王熙凤、林如海、林黛玉、贾宝玉、北静王">
+<header><span class="number">第十四回</span><h2><span>点卯分差钟有准</span><span>停车问玉路无尘</span></h2><div class="place">宁国府·送殡路</div></header>
+<div class="story"><p>凤姐传齐宁府的媳妇，倒茶的管倒茶，守灵的管守灵，连一把笤帚也落了人名。有人迟到，哭着说从前都是这样的。凤姐道，正为从前这样，才请我来。钟摆从此比谁的话都管用。</p><p>昭儿从南边赶来，一身尘土，说林如海已于九月初三去了。厅上还在报各家祭席的数目，宝玉把一件大毛衣裳的边儿从头捻到尾。</p><p>送殡那日，白幡遮了半条街。北静王在路旁搭棚致祭，听说宝玉在，便要见见。我隔着领口望去，好些人把脖子伸长了，像一畦朝着同一边倒的草。走在前头那顶白轿，反倒没几个人看。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一封信拆成地名和人名。解构时用下划线略过来处，留下今后不能再见的人。</p><pre><code>let 两地丧书 = [(&quot;宁府&quot;, &quot;秦可卿&quot;), (&quot;扬州&quot;, &quot;林如海&quot;)];
+let (_, 故人) = 两地丧书[1];
+梦.记(&quot;林黛玉&quot;, &quot;父亡，寄身贾府再无归期&quot;);
+format!(&quot;昭儿从南边赶来，一身尘土，说{}已于九月初三去了。厅上还在报各家祭席的数目，宝玉把一件大毛衣裳的边儿从头捻到尾。&quot;, 故人)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>父亡，寄身贾府再无归期</span></div>
+</div>
+</article>
+<article id="ch-15" data-volume="灯火造园" data-people="贾宝玉、北静王、王熙凤、净虚、秦钟">
+<header><span class="number">第十五回</span><h2><span>腕上香珠承贵意</span><span>灯前一诺误良缘</span></h2><div class="place">铁槛寺·水月庵</div></header>
+<div class="story"><p>北静王看过我，把腕上一串鹡鸰香念珠送了宝玉。宝玉惦记黛玉回来好转送她。一路上他用拇指一颗颗拨过去，拨到尽头又从头想，妹妹接过去头一句会说什么。</p><p>他替黛玉猜着，“有心，无心，有心……”到了水月庵，另一串数目也悄悄滚起来。老尼净虚肯出三千两，要凤姐凭贾府的势力，拆散一桩已经定下的亲。</p><p>外头秦钟和智能儿只拣着人少的地方说话，里头凤姐一面嫌事烦，一面已有了传信的人选。灯芯爆了个花，净虚连忙来剪。两个不在灯下的人，从头到尾没能插上一句嘴。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>cycle 让两个念头来回转，take(3) 只截下三次。手指停了，心思还可往下转。</p><pre><code>let 香珠 = [&quot;有心&quot;, &quot;无心&quot;].into_iter().cycle().take(3).collect::&lt;Vec&lt;_&gt;&gt;();
+let 净虚许银 = 3_000;
+梦.记(&quot;念珠&quot;, &quot;北静王赠宝玉，宝玉留待黛玉&quot;);
+梦.记(&quot;铁槛寺&quot;, &quot;凤姐收银干预婚约&quot;);
+format!(&quot;他替黛玉猜着，“{}……”到了水月庵，另一串数目也悄悄滚起来。老尼净虚肯出{净虚许银}两，要凤姐凭贾府的势力，拆散一桩已经定下的亲。&quot;, 香珠.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">念珠</button><span>北静王赠宝玉，宝玉留待黛玉</span></div>
+<div><button type="button" class="thread">铁槛寺</button><span>凤姐收银干预婚约</span></div>
+</div>
+</article>
+<article id="ch-16" data-volume="灯火造园" data-people="贾元春、秦钟、贾宝玉、林黛玉、王熙凤">
+<header><span class="number">第十六回</span><h2><span>一纸恩来园破土</span><span>半窗日落友辞行</span></h2><div class="place">荣国府·秦宅</div></header>
+<div class="story"><p>净虚办成了事。那一对男女各自死了，三千两银子安然进了凤姐的箱子。京中忽传旨召贾政入朝，家人跪了一地，派去打听的人跑掉了一只鞋。回来连鞋也不要了，嚷着大小姐封了贤德妃。</p><p>后来又有消息，准予省亲。两府正忙着拆墙圈地，黛玉回来了。石上原记着“北静王赠宝玉，宝玉留待黛玉”，如今得添四个字，黛玉不取。她嫌那东西经了旁人的手。</p><p>工地上头一根木料落下时，宝玉赶去看秦钟。病床上的人忽然劝他往后用功，争口气。宝玉凑近了，等他说一句往日的玩笑。木料又落下一根。窗子震了震，秦钟没有再开口。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>查旧账取得一段静态文字。改写簿中“念珠”的去处以后，原来的话仍能读出来。</p><pre><code>let 喜报 = &quot;准予省亲&quot;;
+let 旧物 = 梦.查(&quot;念珠&quot;);
+梦.记(&quot;大观园&quot;, &quot;为元春省亲动土&quot;);
+梦.记(&quot;念珠&quot;, &quot;黛玉不取&quot;);
+梦.记(&quot;秦钟&quot;, &quot;病中与宝玉诀别&quot;);
+format!(&quot;后来又有消息，{喜报}。两府正忙着拆墙圈地，黛玉回来了。石上原记着“{旧物}”，如今得添四个字，黛玉不取。她嫌那东西经了旁人的手。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>为元春省亲动土</span></div>
+<div><button type="button" class="thread">念珠</button><span>黛玉不取</span></div>
+<div><button type="button" class="thread">秦钟</button><span>病中与宝玉诀别</span></div>
+</div>
+</article>
+<article id="ch-17" data-volume="灯火造园" data-people="贾政、贾宝玉、贾珍">
+<header><span class="number">第十七回</span><h2><span>凿山引水偏求野</span><span>隔竹题门偶得真</span></h2><div class="place">新园</div></header>
+<div class="story"><p>园子造好了，匾还空着。贾政带清客进去，碰见儿子，要他一路题名。宝玉只得垂着手跟在后面。走到一座桥上，水从石缝里钻出来，众人忙着翻古书，倒叫那水白白响了好半日。</p><p>他替桥亭题“沁芳”，又给竹院题“有凤来仪”。父亲嘴上说不好，身后拿纸笔的老先生却写得飞快。</p><p>又到一处茅屋菜畦，宝玉说，四面没个村子，凭空搁一户种田的在这里，哪里像呢？贾政喝他出去。门外小厮围着讨赏，三下五除二，把他佩的荷包扇坠都解光了。独有一件，贴肉藏着。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>每走一处，for 就把景物和题字拆开记下。下一回会有人来改这块匾。</p><pre><code>let 沿路 = [(&quot;桥亭&quot;, &quot;沁芳&quot;), (&quot;竹院&quot;, &quot;有凤来仪&quot;), (&quot;田庄&quot;, &quot;杏帘在望&quot;)];
+for (景, 字) in 沿路 {
+    梦.记(景, 字);
+}
+梦.记(&quot;大观园&quot;, &quot;初题匾额&quot;);
+format!(&quot;他替{}题“{}”，又给{}题“{}”。父亲嘴上说不好，身后拿纸笔的老先生却写得飞快。&quot;, 沿路[0].0, 沿路[0].1, 沿路[1].0, 沿路[1].1)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">桥亭</button><span>沁芳</span></div>
+<div><button type="button" class="thread">竹院</button><span>有凤来仪</span></div>
+<div><button type="button" class="thread">田庄</button><span>杏帘在望</span></div>
+<div><button type="button" class="thread">大观园</button><span>初题匾额</span></div>
+</div>
+</article>
+<article id="ch-18" data-volume="灯火造园" data-people="林黛玉、贾宝玉、贾元春、贾母">
+<header><span class="number">第十八回</span><h2><span>剪刀错怪藏香意</span><span>灯海难留骨肉身</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>黛玉见宝玉腰间空了，赌气把手里正做的香袋剪开。宝玉解衣给她看，旧的好端端在里面。她伸手去抢，眼泪还挂在脸上，已经忍不住笑了。一件小东西要保全，原来藏得太好也不行。</p><p>元宵夜，元春赐了“大观园”三个字。那处题着“有凤来仪”的竹院，改作“潇湘馆”。黛玉还来不及知道自己将住在里头，先替宝玉写成一首田园诗。</p><p>贾母要向孙女下拜，元春拦住，祖孙俩攥着手哭。好容易能说话了，又有内侍来报时辰。回銮以后，工匠划着小船去卸水上的灯。一盏一盏捞起来，水面上的另一座园子便先拆光了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先查上回题的字，再用 find 从御笔中认出对应的新院名。元妃改的是同一处竹院。</p><pre><code>let 御笔 = [(&quot;有凤来仪&quot;, &quot;潇湘馆&quot;), (&quot;红香绿玉&quot;, &quot;怡红院&quot;), (&quot;蘅芷清芬&quot;, &quot;蘅芜苑&quot;)];
+let 旧题 = 梦.查(&quot;竹院&quot;);
+let 新名 = 御笔.iter().find(|(旧, _)| *旧 == 旧题).unwrap().1;
+梦.记(&quot;竹院&quot;, 新名);
+梦.记(&quot;大观园&quot;, &quot;元妃赐名，元宵省亲&quot;);
+format!(&quot;元宵夜，元春赐了“大观园”三个字。那处题着“{旧题}”的竹院，改作“{新名}”。黛玉还来不及知道自己将住在里头，先替宝玉写成一首田园诗。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">竹院</button><span>潇湘馆</span></div>
+<div><button type="button" class="thread">大观园</button><span>元妃赐名，元宵省亲</span></div>
+</div>
+</article>
+<article id="ch-19" data-volume="灯火造园" data-people="袭人、贾宝玉、林黛玉">
+<header><span class="number">第十九回</span><h2><span>花家夜话三章约</span><span>林下闲编一味香</span></h2><div class="place">绛芸轩·贾母房</div></header>
+<div class="story"><p>袭人回家吃年茶，宝玉悄悄跟了去，听说花家想赎女儿。到夜里，他把这件事翻来覆去地问。袭人早同家里说妥了不走，偏把这一个“走”字留到今夜，好同他议一议价钱。</p><p>别总说散了就好，在老爷面前也念几页书，别吃人嘴上的胭脂。她每说一件，他便答应一件，一口气把三件都揽去了。到末了才想起来问，可还有旁的？</p><p>次日午后，黛玉困倦，宝玉怕她饭后就睡，现编了一窝耗子去偷香芋的故事。小耗子摇身一变，变出个林姑娘来。黛玉这才听懂他绕了多大一个圈子说自己香，翻身便拧。人也精神了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>mem::take 让三件事整个儿移到“应承”里，袭人手里的清单随即空了。</p><pre><code>let mut 约法 = vec![&quot;别总说散了就好&quot;, &quot;在老爷面前也念几页书&quot;, &quot;别吃人嘴上的胭脂&quot;];
+let 应承 = std::mem::take(&amp;mut 约法);
+梦.记(&quot;袭人&quot;, &quot;借赎身约法三章&quot;);
+format!(&quot;{}。她每说一件，他便答应一件，一口气把{}件都揽去了。到末了才想起来问，可还有旁的？&quot;, 应承.join(&quot;，&quot;), 应承.len())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">袭人</button><span>借赎身约法三章</span></div>
+</div>
+</article>
+<article id="ch-20" data-volume="灯火造园" data-people="贾宝玉、林黛玉、史湘云、王熙凤、李嬷嬷、麝月">
+<header><span class="number">第二十回</span><h2><span>灯下理丝怜独守</span><span>窗前学语惹双颦</span></h2><div class="place">贾母房·碧纱橱</div></header>
+<div class="story"><p>李嬷嬷赶来看宝玉，见病着的袭人没起身，便翻出从小喂奶的旧账。凤姐闻声进来，三言两语哄她去散心。热闹的人都走了，麝月独个儿守屋，宝玉取把篦子替她梳头。晴雯刚跨过门槛，又笑着退了出去。</p><p>湘云到了。她把“二哥哥”叫成“爱哥哥”，黛玉学得比她本人还像。湘云急得跺脚，祝她将来得个咬舌的郎君，叫她也天天听着。</p><p>宝玉在旁边忙着和解，越解越乱。我贴在他喉头，发觉同一个名字，给这一个人叫是淘气，给那一个人听却是委屈。那天他从一头跑到另一头，竟没弄明白，自己也是这场口角里的一头。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>只替换一个字，两个“哥”都没动。湘云的口音，黛玉一听就会。</p><pre><code>let 招呼 = &quot;二哥哥&quot;;
+let 乡音 = 招呼.replace('二', &quot;爱&quot;);
+梦.记(&quot;史湘云&quot;, &quot;来贾府，一声爱哥哥&quot;);
+format!(&quot;湘云到了。她把“{招呼}”叫成“{乡音}”，黛玉学得比她本人还像。湘云急得跺脚，祝她将来得个咬舌的郎君，叫她也天天听着。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">史湘云</button><span>来贾府，一声爱哥哥</span></div>
+</div>
+</article>
+<article id="ch-21" data-volume="花落谁家" data-people="贾宝玉、袭人、林黛玉、平儿、王熙凤、贾琏">
+<header><span class="number">第二十一回</span><h2><span>宝玉挥毫删旧爱</span><span>平儿攥手隐青丝</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>清早，宝玉在湘云黛玉屋里就着残水洗了脸，顺手又去摸胭脂。回来一看，袭人正和宝钗说话。等客散了，他要茶，袭人请他去别家喝。他要睡，袭人叫别人铺床。一个屋子里忽然隔出一条大河。</p><p>宝玉翻到《庄子》，提笔把“钗黛花麝”一气从心上勾销。勾得这样干净，第二天黛玉只读一遍，便把四个人都认了出来。</p><p>那边平儿从贾琏的行李里拈出一绺不相干的头发。凤姐问搜出什么没有，平儿攥住手心说没有。等凤姐走了，她把手一张。天下的烦恼若都能这样收放，庄周也可以搁笔了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>drain(..) 把牵挂悉数移出。偏又 collect 成一串字，白纸黑字留下了证据。</p><pre><code>let mut 牵挂 = vec![&quot;钗&quot;, &quot;黛&quot;, &quot;花&quot;, &quot;麝&quot;];
+let 庄周的药 = 牵挂.drain(..).collect::&lt;String&gt;();
+梦.记(&quot;庄子&quot;, &quot;宝玉续篇，黛玉批诗&quot;);
+format!(&quot;宝玉翻到《庄子》，提笔把“{庄周的药}”一气从心上勾销。勾得这样干净，第二天黛玉只读一遍，便把四个人都认了出来。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">庄子</button><span>宝玉续篇，黛玉批诗</span></div>
+</div>
+</article>
+<article id="ch-22" data-volume="花落谁家" data-people="薛宝钗、史湘云、林黛玉、贾宝玉、贾政">
+<header><span class="number">第二十二回</span><h2><span>听戏未终先悟道</span><span>猜灯方罢已伤春</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾母替宝钗过生日，宝钗点的戏、拣的吃食，样样合老太太的心。偏有个小旦扮相像黛玉，满座都拿眼睛说话，湘云用嘴说了出来。宝玉使眼色要她别说，结果两边都怪他多事。</p><p>他夜里写偈，写到“无可云证，是立足境”，以为走到了头。次日黛玉在脚下轻轻一抽，连立足的地方也撤了。他捏着那张纸，读到“无立足境，是方干净”，自己先笑了。</p><p>元春送出灯谜，姐妹们也各做了回敬。爆竹一声就散，风筝要断线，算盘珠子拨来拨去。贾政坐在孩子们中间，猜一个，心往下沉一沉。门外夜还长，他先叫把灯撤了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>join 先把两句偈留作原稿。黛玉续上两句之后，原稿仍可与新句对读。</p><pre><code>let mut 偈 = vec![&quot;无可云证&quot;, &quot;是立足境&quot;];
+let 原句 = 偈.join(&quot;，&quot;);
+偈.extend([&quot;无立足境&quot;, &quot;是方干净&quot;]);
+梦.记(&quot;庄子&quot;, &quot;宝玉作偈，黛玉追问&quot;);
+format!(&quot;他夜里写偈，写到“{原句}”，以为走到了头。次日黛玉在脚下轻轻一抽，连立足的地方也撤了。他捏着那张纸，读到“{}”，自己先笑了。&quot;, 偈[2..].join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">庄子</button><span>宝玉作偈，黛玉追问</span></div>
+</div>
+</article>
+<article id="ch-23" data-volume="花落谁家" data-people="贾宝玉、林黛玉、茗烟">
+<header><span class="number">第二十三回</span><h2><span>落花同读西厢字</span><span>隔院初闻牡丹声</span></h2><div class="place">沁芳闸·梨香院</div></header>
+<div class="story"><p>奉了元妃的命，姑娘们和宝玉搬进园里。潇湘馆的竹梢扫着窗纸，怡红院的芭蕉还没张开。茗烟偷带进几本闲书。三月里，宝玉躲在桃花底下读，风过一阵，书上又添了许多红字。</p><p>黛玉扛着花锄过来，一眼瞥见《会真记》。他把书递过去，又从她肩头看到《会真记》那三个字。两个人借着同一本书，谁也不用等谁读完。</p><p>他借书里的人打趣，她红了脸要告诉舅舅，走出去两步又回敬他一句。后来她独自绕过梨香院，墙里正教《牡丹亭》。有几句唱春光的，像在她心口开了一扇窗。她扶着山石坐下，任那边把这一出唱完。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一卷 String，两处 &amp;西厢。两个共享引用能同时读同一本书，谁也不必把书交出去。</p><pre><code>let 西厢 = String::from(&quot;会真记&quot;);
+let 手中 = &amp;西厢;
+let 肩头 = &amp;西厢;
+梦.记(&quot;大观园&quot;, &quot;姊妹分院，宝玉入住怡红院&quot;);
+梦.记(&quot;西厢&quot;, &quot;两人共读一本书&quot;);
+format!(&quot;黛玉扛着花锄过来，一眼瞥见《{手中}》。他把书递过去，又从她肩头看到《{肩头}》那三个字。两个人借着同一本书，谁也不用等谁读完。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>姊妹分院，宝玉入住怡红院</span></div>
+<div><button type="button" class="thread">西厢</button><span>两人共读一本书</span></div>
+</div>
+</article>
+<article id="ch-24" data-volume="花落谁家" data-people="贾芸、倪二、小红、贾宝玉">
+<header><span class="number">第二十四回</span><h2><span>借银街角逢倪二</span><span>遗帕廊前梦贾芸</span></h2><div class="place">荣国府·怡红院</div></header>
+<div class="story"><p>贾芸想谋一份栽树的差事，向舅舅赊点香料送礼，白领了一顿教训。出门撞上醉醺醺的倪二，本等着挨打，谁想这位街坊听完原委，伸手往怀里一掏，连字据也没让他写。</p><p>凭倪二借的一包散银，贾芸置办了冰片麝香，果然领到差使。园里的树还没种，先在怡红院门口站成了一棵。</p><p>院里有个小红，平日连给宝玉倒水也轮不上。难得递了一盏，转身便挨同伴的奚落。那夜她梦见有人隔墙招手，说捡着她的帕子。梦里的墙头很矮，一抬脚就醒了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find_map 碰上 None 便接着走。第一只肯拿出银子的手，竟是街坊的。</p><pre><code>let 借路 = [(&quot;亲舅舅&quot;, None), (&quot;倪二&quot;, Some(&quot;一包散银&quot;))];
+let (谁, 钱) = 借路.into_iter().find_map(|(人, 银)| 银.map(|钱| (人, 钱))).unwrap();
+梦.记(&quot;贾芸&quot;, &quot;得倪二相助，谋得栽花差事&quot;);
+梦.记(&quot;手帕&quot;, &quot;小红遗失，贾芸拾得&quot;);
+format!(&quot;凭{谁}借的{钱}，贾芸置办了冰片麝香，果然领到差使。园里的树还没种，先在怡红院门口站成了一棵。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾芸</button><span>得倪二相助，谋得栽花差事</span></div>
+<div><button type="button" class="thread">手帕</button><span>小红遗失，贾芸拾得</span></div>
+</div>
+</article>
+<article id="ch-25" data-volume="花落谁家" data-people="贾环、贾宝玉、王熙凤、赵姨娘、马道婆">
+<header><span class="number">第二十五回</span><h2><span>一灯倾处新添恨</span><span>双病危时再见僧</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾环伏在灯下抄经，看见彩霞只顾应付宝玉，胳膊一推，滚烫的蜡油泼了宝玉一脸。众人乱成一团，凤姐数落赵姨娘没教好儿子。赵姨娘一声没回，心里却把两个人的名字并在了一处。</p><p>马道婆一走，宝玉、凤姐先后病得不认人。家里连后事都在预备，那癞头和尚又来了，讨我过去。一声长叹，叫出一个久违的数目，三万六千五百零一。那是我还没有名字的时候，在山下排的号。</p><p>他把我在掌上摩挲一番，叫悬在门楣上。头一回离开宝玉这么远，我才看清他躺在被窝里，原来只有那么小一团。等两个人都会讨粥吃了，门外有人低低念了声佛。是黛玉。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>expect 在这里替石头作证。尽管蒙了尘，读出来的仍是第一回的编号。</p><pre><code>let 病中 = [&quot;宝玉&quot;, &quot;凤姐&quot;];
+let 蒙尘 = 梦.项上.as_ref().expect(&quot;通灵玉仍在&quot;);
+let 序 = 蒙尘.序;
+梦.记(&quot;通灵玉&quot;, &quot;僧人持诵，二人病愈&quot;);
+format!(&quot;马道婆一走，{}先后病得不认人。家里连后事都在预备，那癞头和尚又来了，讨我过去。一声长叹，叫出一个久违的数目，{序}。那是我还没有名字的时候，在山下排的号。&quot;, 病中.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">通灵玉</button><span>僧人持诵，二人病愈</span></div>
+</div>
+</article>
+<article id="ch-26" data-volume="花落谁家" data-people="小红、贾芸、坠儿、林黛玉、晴雯、贾宝玉">
+<header><span class="number">第二十六回</span><h2><span>桥边一语传双意</span><span>门外无声隔寸心</span></h2><div class="place">蜂腰桥·怡红院</div></header>
+<div class="story"><p>小红在蜂腰桥上碰见坠儿和贾芸，忽听他们提到拾帕子的事。她既盼他们说下去，又恨桥面这么短。幸亏坠儿灵，揣着一句两头都用得上的话，在两个人中间来回跑。</p><p>晚间，黛玉来瞧宝玉。晴雯正生闷气，也没听清是谁，隔着门就回一句“都睡下了”。偏这时，里头传出宝钗的笑声。</p><p>黛玉站到花影从鞋面上移过去。其实再敲一回，报出自己的名字，这门多半能开。可是寄人篱下的人，头一回敲门用的是手，第二回要拿什么去敲呢？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 只往门里找来客，当然找不着。一句默认的回话，教门外人当了真。</p><pre><code>let 门里 = [&quot;宝玉&quot;, &quot;宝钗&quot;, &quot;晴雯&quot;];
+let 来客 = &quot;黛玉&quot;;
+let 回应 = 门里.iter().find(|人| **人 == 来客).map_or(&quot;都睡下了&quot;, |_| &quot;请进&quot;);
+梦.记(&quot;手帕&quot;, &quot;坠儿传话，小红探问&quot;);
+梦.记(&quot;怡红院&quot;, &quot;晴雯误拒黛玉&quot;);
+format!(&quot;晚间，{来客}来瞧宝玉。晴雯正生闷气，也没听清是谁，隔着门就回一句“{回应}”。偏这时，里头传出宝钗的笑声。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">手帕</button><span>坠儿传话，小红探问</span></div>
+<div><button type="button" class="thread">怡红院</button><span>晴雯误拒黛玉</span></div>
+</div>
+</article>
+<article id="ch-27" data-volume="花落谁家" data-people="薛宝钗、小红、坠儿、林黛玉、贾宝玉">
+<header><span class="number">第二十七回</span><h2><span>彩蝶引人临水榭</span><span>落红随泪入花阴</span></h2><div class="place">滴翠亭·花冢</div></header>
+<div class="story"><p>芒种送花神，园里连树都系上了绸带。宝钗追一双大蝴蝶追到滴翠亭外，扇子停在半空。窗内小红同坠儿正悄悄说换帕子的事。窗子吱呀要开，宝钗扬声叫了一句颦儿，仿佛才同她捉过迷藏。</p><p>真正的颦儿在山坡后，蹲下身，把桃瓣、杏瓣、认不出名字的碎花一齐倒进土里。兜子空了，她还蹲着，用指尖抠出一片嵌在针脚里的红。</p><p>宝玉抱着另一兜花赶到，隔坡听她唱起将来葬花的人也未必有人葬。手指一松，花撒了满地。我在他胸口磕着，一下，两下。他头一回想到，纵有一天自己还能来这里，竹帘后头，那一声“进来”也许就没有了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>mem::take 把整兜花移到冢中，原处留个空兜。诗却从这回起一首首攒了起来。</p><pre><code>let mut 花兜 = vec![&quot;桃瓣&quot;, &quot;杏瓣&quot;, &quot;认不出名字的碎花&quot;];
+let 花冢 = std::mem::take(&amp;mut 花兜);
+梦.诗稿.push(&quot;葬花吟&quot;);
+梦.记(&quot;诗稿&quot;, &quot;花冢前，葬花吟&quot;);
+梦.记(&quot;手帕&quot;, &quot;小红与贾芸互换&quot;);
+format!(&quot;真正的颦儿在山坡后，蹲下身，把{}一齐倒进土里。兜子空了，她还蹲着，用指尖抠出一片嵌在针脚里的红。&quot;, 花冢.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗稿</button><span>花冢前，葬花吟</span></div>
+<div><button type="button" class="thread">手帕</button><span>小红与贾芸互换</span></div>
+</div>
+</article>
+<article id="ch-28" data-volume="花落谁家" data-people="蒋玉菡、贾宝玉、袭人、薛宝钗、林黛玉">
+<header><span class="number">第二十八回</span><h2><span>茜色汗巾牵远线</span><span>红香腕串出深宫</span></h2><div class="place">冯家·荣国府</div></header>
+<div class="story"><p>宝玉追上黛玉，细问才知道昨夜的闭门羹。一个急着赌咒，一个拿手掩他的嘴。恰逢冯紫英来请，宝玉赴约，席间认得了唱小旦的蒋玉菡。两人避开众人，站在廊下换个表记。</p><p>蒋玉菡带走了袭人的松花汗巾。夜里袭人发现自己那条没了，清早一睁眼，腰上却系着蒋玉菡的茜香罗。她解下来，扔进空箱子里。</p><p>元妃赏的端午礼到了。宝玉和宝钗那份一模一样。宝钗褪下红麝串给他看，腕子丰润，半天褪不下来。黛玉立在门槛上，帕子一甩，倒把看呆的人赶醒了。那只空箱子里的红，谁也没再看一眼。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>swap 让两条汗巾当场易主。再读第三十三回和末回，同一笔记录有了两层意思。</p><pre><code>let mut 腰间 = &quot;袭人的松花汗巾&quot;;
+let mut 伶人 = &quot;蒋玉菡的茜香罗&quot;;
+std::mem::swap(&amp;mut 腰间, &amp;mut 伶人);
+梦.记(&quot;汗巾&quot;, &quot;茜香罗到了袭人处，松花汗巾到了蒋玉菡处&quot;);
+梦.记(&quot;金玉&quot;, &quot;端午赐礼，宝玉与宝钗相同&quot;);
+format!(&quot;蒋玉菡带走了{伶人}。夜里袭人发现自己那条没了，清早一睁眼，腰上却系着{腰间}。她解下来，扔进空箱子里。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">汗巾</button><span>茜香罗到了袭人处，松花汗巾到了蒋玉菡处</span></div>
+<div><button type="button" class="thread">金玉</button><span>端午赐礼，宝玉与宝钗相同</span></div>
+</div>
+</article>
+<article id="ch-29" data-volume="花落谁家" data-people="贾母、张道士、贾宝玉、林黛玉、史湘云">
+<header><span class="number">第二十九回</span><h2><span>清虚观里添金兽</span><span>白玉堂前碎苦心</span></h2><div class="place">清虚观·潇湘馆</div></header>
+<div class="story"><p>贾母去清虚观打醮，光是赶来看热闹的亲眷就把石阶堵满了。张道士端详宝玉半晌，怀念起他的祖父，说着说着便说到提亲。老太太挡了回去，话却早在人群里生出许多脚来。</p><p>一盘子贺礼中，宝玉挑出一只金麒麟。宝钗记得湘云也有一只。黛玉听见了，心想，金锁还没说清楚，怎么又跑出一头有脚的来？</p><p>回房后，两人一句要他只管去找金，一个恨她不肯懂自己的心。我第二回挨摔。砸不烂，黛玉拿剪子把替我结的穗子剪了。到夜里，宝玉握着一把散线，手背上全是那线勒出来的红印。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>ends_with 只认名字末尾的“麒麟”。盘里拣出一只，湘云那只还在别处。</p><pre><code>let 贺礼 = [&quot;如意&quot;, &quot;金麒麟&quot;, &quot;玉玦&quot;];
+let 麟 = 贺礼.into_iter().find(|物| 物.ends_with(&quot;麒麟&quot;)).unwrap();
+梦.记(&quot;金麒麟&quot;, &quot;清虚观得来，宝玉收着&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;再遭摔打，穗子被剪&quot;);
+format!(&quot;一盘子贺礼中，宝玉挑出一只{麟}。宝钗记得湘云也有一只。黛玉听见了，心想，金锁还没说清楚，怎么又跑出一头有脚的来？&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金麒麟</button><span>清虚观得来，宝玉收着</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>再遭摔打，穗子被剪</span></div>
+</div>
+</article>
+<article id="ch-30" data-volume="花落谁家" data-people="薛宝钗、贾宝玉、林黛玉、金钏、龄官、袭人">
+<header><span class="number">第三十回</span><h2><span>借扇双敲无意客</span><span>隔篱独写有情花</span></h2><div class="place">荣府·蔷薇架</div></header>
+<div class="story"><p>宝玉低声下气来求和，黛玉早给他留了门。刚和好，他又拿宝钗比杨妃。宝钗冷冷回了一句，恰好小丫头来找扇子，她就着扇子把两个人都说了一遍。宝玉躲到王夫人房里，同金钏说了几句轻薄话，害她当场被撵。</p><p>蔷薇架那边，有个小姑娘拿簪子划地。他跟着看了四遍，才认出是一个“蔷”字。那姑娘便是龄官。划完一遍，挪开一点，又从草字头起。</p><p>下雨了。他喊人家快躲，龄官隔篱回他，你自己呢？他低头一看，衣裳正往下滴水。跑回怡红院，怪人开门迟，抬脚便踢，门后竟是袭人。这一天他处处想逗人喜欢，回到屋里，连一句疼也没人敢说。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>汉字在 UTF-8 里常占几个字节。用 chars() 一字一字数，才跟得上她的指尖。</p><pre><code>let 泥地 = &quot;蔷蔷蔷蔷&quot;;
+let 指尖 = 泥地.chars().next().unwrap();
+let 痴数 = 泥地.chars().filter(|字| *字 == 指尖).count();
+梦.记(&quot;金钏&quot;, &quot;被王夫人逐出&quot;);
+梦.记(&quot;龄官&quot;, &quot;雨中反复写蔷字&quot;);
+format!(&quot;蔷薇架那边，有个小姑娘拿簪子划地。他跟着看了{痴数}遍，才认出是一个“{指尖}”字。那姑娘便是龄官。划完一遍，挪开一点，又从草字头起。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金钏</button><span>被王夫人逐出</span></div>
+<div><button type="button" class="thread">龄官</button><span>雨中反复写蔷字</span></div>
+</div>
+</article>
+<article id="ch-31" data-volume="一园诗债" data-people="晴雯、贾宝玉、史湘云、翠缕、麝月">
+<header><span class="number">第三十一回</span><h2><span>折扇千金买一笑</span><span>拾麟双影照前缘</span></h2><div class="place">怡红院·蔷薇架</div></header>
+<div class="story"><p>晴雯跌坏一把扇子，叫宝玉说了几句，回嘴回得比扇骨折断的声儿还脆。袭人来劝，又招她一阵奚落。到晚间，宝玉在凉榻边认错了人，伸手一拉，恰拉住这一肚子脾气。</p><p>他说，扇子原供人使，你若爱听撕的声响，便撕给我听。先是宝玉的，嗤啦。再是麝月的，嗤啦。晴雯笑倒了。麝月赶来，手里只剩一阵穿堂风。</p><p>次日湘云同翠缕在园里讲阴阳，讲到什么东西都有配偶，草丛里恰躺着宝玉弄丢的金麒麟。翠缕拣起来一比，比姑娘佩的那只大。她当即信了这套学问。我却还惦记麝月拿什么扇凉。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>pop 从末尾拿走一把扇子。先放进去的那把，反倒后响。</p><pre><code>let mut 扇 = vec![&quot;麝月的&quot;, &quot;宝玉的&quot;];
+let 一响 = 扇.pop().unwrap();
+let 又一响 = 扇.pop().unwrap();
+梦.记(&quot;晴雯&quot;, &quot;撕扇一笑&quot;);
+梦.记(&quot;金麒麟&quot;, &quot;遗在园中，被翠缕拾得&quot;);
+format!(&quot;他说，扇子原供人使，你若爱听撕的声响，便撕给我听。先是{一响}，嗤啦。再是{又一响}，嗤啦。晴雯笑倒了。麝月赶来，手里只剩一阵穿堂风。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">晴雯</button><span>撕扇一笑</span></div>
+<div><button type="button" class="thread">金麒麟</button><span>遗在园中，被翠缕拾得</span></div>
+</div>
+</article>
+<article id="ch-32" data-volume="一园诗债" data-people="贾宝玉、林黛玉、史湘云、袭人、金钏、薛宝钗">
+<header><span class="number">第三十二回</span><h2><span>隔窗听得知心话</span><span>深井难回旧日声</span></h2><div class="place">怡红院·王夫人房</div></header>
+<div class="story"><p>湘云也劝宝玉学着会会做官的人。宝玉下了逐客令，还撂下一句，林妹妹几曾说过这种话？黛玉本为金麒麟放心不下，在窗外听个正着，胸口刚一热，又想起以后终身大事，有谁替自己开这个口。</p><p>他追出来，朝林黛玉说“你放心”。她走后，他怔怔地又把一肚子真话说下去。等听见一声惊叫，才发觉站在跟前的已经换成了袭人。</p><p>另一边，金钏没了。消息传到王夫人房里，宝钗留下劝慰，又取自己的衣裳给她装裹。同一座宅子，有人怕一句话传错了耳朵，有人再也等不来一句，当时是我说重了，你回来罢。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>Option::replace 返回原先那个人，同时把位置留给后来者。读者先于宝玉看清了换人。</p><pre><code>let 心事 = &quot;你放心&quot;;
+let mut 面前 = Some(&quot;林黛玉&quot;);
+let 听者 = 面前.replace(&quot;袭人&quot;).unwrap();
+梦.记(&quot;木石&quot;, &quot;黛玉听见你放心&quot;);
+梦.记(&quot;金钏&quot;, &quot;投井身亡&quot;);
+format!(&quot;他追出来，朝{听者}说“{心事}”。她走后，他怔怔地又把一肚子真话说下去。等听见一声惊叫，才发觉站在跟前的已经换成了{}。&quot;, 面前.unwrap())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">木石</button><span>黛玉听见你放心</span></div>
+<div><button type="button" class="thread">金钏</button><span>投井身亡</span></div>
+</div>
+</article>
+<article id="ch-33" data-volume="一园诗债" data-people="贾宝玉、贾政、贾环、王夫人、贾母">
+<header><span class="number">第三十三回</span><h2><span>门客登堂追戏子</span><span>谗言绕膝落笞痕</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>忠顺府来了人，点名要找琪官。宝玉起先不认，长史官提起那条松花汗巾，他便知道纸包不住火了。客人追着蒋玉菡的去处走了，贾政的怒气却还留在堂上。</p><p>我只记得“茜香罗到了袭人处，松花汗巾到了蒋玉菡处”。如今案由一层层往上叠，结交优伶，贾环添说金钏之死。没人问过金钏。板子已叫人拿了来。</p><p>宝玉咬着牙。我被挤在他胸口和长凳之间，第一次痛恨自己这么硬。王夫人扑过来护儿子，哭着哭着叫起死去的贾珠。贾母拄杖赶到。直到听见母亲的声音，做父亲的才像个孩子似的垂下手。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>第二十八回记下的赠物，到了堂上成了凭据。旧记录一字未改。</p><pre><code>let 旧账 = 梦.查(&quot;汗巾&quot;);
+let 供词 = [&quot;结交优伶&quot;, &quot;贾环添说金钏之死&quot;];
+梦.记(&quot;贾宝玉&quot;, &quot;被父亲重责，卧床养伤&quot;);
+format!(&quot;我只记得“{旧账}”。如今案由一层层往上叠，{}。没人问过金钏。板子已叫人拿了来。&quot;, 供词.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾宝玉</button><span>被父亲重责，卧床养伤</span></div>
+</div>
+</article>
+<article id="ch-34" data-volume="一园诗债" data-people="贾宝玉、林黛玉、晴雯、薛宝钗、袭人">
+<header><span class="number">第三十四回</span><h2><span>两方旧帕无一字</span><span>三首新诗尽是痕</span></h2><div class="place">怡红院·潇湘馆</div></header>
+<div class="story"><p>宝钗送来治伤的药，说到心疼处，脸先红了。黛玉来得迟，两只眼肿得跟桃儿似的，半晌只劝他改了罢。宝玉说，便死了也是情愿的。帘外有人说二奶奶来了，她赶忙从后门绕出去。</p><p>夜里宝玉遣晴雯跑一趟。晴雯摊开手，两方旧帕，洗得发了白，连句话也没捎。黛玉接过来，先是疑，忽而红透了脸。</p><p>新帕子可以赏人，旧帕子才是叫她放心哭的。她点起灯，写了三首诗。墨落在旧纱上，沿着细细的经纬往外走了一点。那一夜我才懂了，眼泪也有回信，拆开时是干的。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两方帕子都是 String。送进 Some 后，原来的“袖中”便不能再用。黛玉可以借出来看。</p><pre><code>let 袖中 = [String::from(&quot;旧帕&quot;), String::from(&quot;旧帕&quot;)];
+梦.旧帕 = Some(袖中);
+梦.诗稿.extend([&quot;题帕一&quot;, &quot;题帕二&quot;, &quot;题帕三&quot;]);
+梦.记(&quot;旧帕&quot;, &quot;晴雯送去两方，黛玉题诗三首&quot;);
+梦.记(&quot;诗稿&quot;, &quot;添题帕三绝&quot;);
+let 帕 = 梦.旧帕.as_ref().unwrap();
+format!(&quot;夜里宝玉遣晴雯跑一趟。晴雯摊开手，{}方{}，洗得发了白，连句话也没捎。黛玉接过来，先是疑，忽而红透了脸。&quot;, 帕.len(), 帕[0])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">旧帕</button><span>晴雯送去两方，黛玉题诗三首</span></div>
+<div><button type="button" class="thread">诗稿</button><span>添题帕三绝</span></div>
+</div>
+</article>
+<article id="ch-35" data-volume="一园诗债" data-people="贾宝玉、玉钏、莺儿、薛宝钗">
+<header><span class="number">第三十五回</span><h2><span>一碗清汤回冷眼</span><span>两般丝线络灵心</span></h2><div class="place">怡红院</div></header>
+<div class="story"><p>宝玉想吃一味小荷叶儿莲蓬汤。厨房翻箱倒柜找银模子，上头刻着菊花梅花，还有豆子大的莲蓬。汤送到跟前，他却先看见捧碗的人。眉眼像极了金钏，只是不朝他笑。</p><p>宝玉偏说汤里有怪味。玉钏不信，自己尝了一口，果然没坏。他笑了。她也明白过来，扭开脸，唇角却松了一松。</p><p>莺儿来打络子，说起这一色要配那一色，独独给我打络子，宝钗说得拿金线配着黑珠儿线。她们把我托起来反反复复地比。床上的人还在看碗沿，那里有一小点没有擦净的汤。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>每调一次 next()，顺序就往前一步。宝玉打的主意，全在谁先尝这第一口。</p><pre><code>let mut 羹 = [&quot;玉钏&quot;, &quot;宝玉&quot;].into_iter();
+let 先尝 = 羹.next().unwrap();
+let 后尝 = 羹.next().unwrap();
+梦.记(&quot;金钏&quot;, &quot;妹妹玉钏送来莲叶羹&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;莺儿议用金线配黑珠儿线打络&quot;);
+format!(&quot;{后尝}偏说汤里有怪味。{先尝}不信，自己尝了一口，果然没坏。他笑了。她也明白过来，扭开脸，唇角却松了一松。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金钏</button><span>妹妹玉钏送来莲叶羹</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>莺儿议用金线配黑珠儿线打络</span></div>
+</div>
+</article>
+<article id="ch-36" data-volume="一园诗债" data-people="薛宝钗、贾宝玉、龄官、贾蔷、袭人">
+<header><span class="number">第三十六回</span><h2><span>一针偷续鸳鸯梦</span><span>半曲方知各有缘</span></h2><div class="place">怡红院·梨香院</div></header>
+<div class="story"><p>王夫人悄悄替袭人添了月钱。这个午后，袭人把绣到一半的鸳鸯肚兜搁在睡熟的宝玉身边，走出去一会儿。宝钗坐在她的位子上，见花样可爱，不觉拿过针来。才扎了两针，睡着的人忽然说起梦话。</p><p>“什么金玉！我偏说木石姻缘。”宝钗的针停在半空。过些日子，宝玉去梨香院央龄官唱一曲，她不肯。偏等贾蔷提着雀笼进门，那双懒懒的眼睛忽然生了光。</p><p>她还生贾蔷的气，怪他拿笼里的鸟来打趣自己。贾蔷连忙放了鸟。宝玉立在旁边，总算认全了雨里那个蔷字。他一向盼将来所有姑娘都为他流泪，这天回去，自己先把那个“都”字划掉了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先依名字找到龄官那一对，再取出第二个名字。第三十回地上那个字，到这里才读全。</p><pre><code>let 梦话 = &quot;什么金玉！我偏说木石姻缘&quot;;
+let 眼中人 = [(&quot;龄官&quot;, &quot;贾蔷&quot;), (&quot;宝玉&quot;, &quot;黛玉&quot;)];
+let 蔷 = 眼中人.iter().find(|(谁, _)| *谁 == &quot;龄官&quot;).unwrap().1;
+梦.记(&quot;木石&quot;, &quot;宝钗听见宝玉梦中表白&quot;);
+梦.记(&quot;龄官&quot;, &quot;宝玉识得蔷字所指&quot;);
+format!(&quot;“{梦话}。”宝钗的针停在半空。过些日子，宝玉去梨香院央龄官唱一曲，她不肯。偏等{蔷}提着雀笼进门，那双懒懒的眼睛忽然生了光。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">木石</button><span>宝钗听见宝玉梦中表白</span></div>
+<div><button type="button" class="thread">龄官</button><span>宝玉识得蔷字所指</span></div>
+</div>
+</article>
+<article id="ch-37" data-volume="一园诗债" data-people="贾探春、李纨、林黛玉、薛宝钗、史湘云、贾芸">
+<header><span class="number">第三十七回</span><h2><span>秋爽斋中开小社</span><span>白瓷盆里起诗潮</span></h2><div class="place">秋爽斋·蘅芜苑</div></header>
+<div class="story"><p>探春一封花笺约来众人。贾芸恰好送进两盆白海棠，众人便拿花起社。李纨自荐掌坛，限韵计时。黛玉还没写一个字，替别人取起名号来倒快得很，转眼大家连本名也不要了。</p><p>蕉下客、潇湘妃子、蘅芜君、怡红公子，共分一张韵单。门、盆、魂、痕、昏。末一个字才念出来，窗纸上斜斜的日头正好挪过一盆花。</p><p>湘云来迟了，一人补作两首，还要作东请下一社。晚间宝钗把她拉到灯下，先替她省下一笔做东的钱，才铺开纸来拟菊花题。有这么一个人懂得你口袋里空，依旧肯陪你把请帖写得花团锦簇。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先将五个韵脚各自转成文字，再用顿号串起来。各人写各人的诗，都不能越过这五个字。</p><pre><code>let 社友 = [&quot;蕉下客&quot;, &quot;潇湘妃子&quot;, &quot;蘅芜君&quot;, &quot;怡红公子&quot;];
+let 韵 = ['门', '盆', '魂', '痕', '昏'];
+梦.诗稿.push(&quot;咏白海棠&quot;);
+梦.记(&quot;诗社&quot;, &quot;探春结海棠社，李纨掌坛&quot;);
+梦.记(&quot;诗稿&quot;, &quot;白海棠限韵&quot;);
+format!(&quot;{}，共分一张韵单。{}。末一个字才念出来，窗纸上斜斜的日头正好挪过一盆花。&quot;, 社友.join(&quot;、&quot;), 韵.map(|字| 字.to_string()).join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗社</button><span>探春结海棠社，李纨掌坛</span></div>
+<div><button type="button" class="thread">诗稿</button><span>白海棠限韵</span></div>
+</div>
+</article>
+<article id="ch-38" data-volume="一园诗债" data-people="林黛玉、薛宝钗、史湘云、李纨、王熙凤">
+<header><span class="number">第三十八回</span><h2><span>菊有知音频问讯</span><span>蟹逢快笔露横行</span></h2><div class="place">藕香榭</div></header>
+<div class="story"><p>藕香榭里，螃蟹一笼笼蒸，菊花题一张张贴。凤姐招呼下人另拣热的吃去，湘云跑来跑去，自己顾不上坐。等我跟着宝玉挤到题纸前，菊的一生，已经从忆到残，分作十二件事。</p><p>李纨揭晓。头名《咏菊》，次名《问菊》，第三名《菊梦》。每念一回，众人的眼睛便往黛玉那里转一回。到第三回，黛玉把扇子竖起来了。</p><p>她问菊花，离群独住，夜里可也想说话？我想答，又怕坏了她的诗。宝钗另提笔咏蟹，写得那满腹寒凉、一路横行的东西无所遁形。大家拍着桌子叫绝，盘子里还剩最后一只，谁也没去动它。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>前三名排在同一数组里。extend 一次全收进黛玉的诗稿，一个也没落到别家。</p><pre><code>let 前三 = [&quot;咏菊&quot;, &quot;问菊&quot;, &quot;菊梦&quot;];
+梦.诗稿.extend(前三);
+梦.记(&quot;诗社&quot;, &quot;潇湘妃子独占前三&quot;);
+梦.记(&quot;诗稿&quot;, &quot;添菊诗三首&quot;);
+format!(&quot;李纨揭晓。头名《{}》，次名《{}》，第三名《{}》。每念一回，众人的眼睛便往黛玉那里转一回。到第三回，黛玉把扇子竖起来了。&quot;, 前三[0], 前三[1], 前三[2])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗社</button><span>潇湘妃子独占前三</span></div>
+<div><button type="button" class="thread">诗稿</button><span>添菊诗三首</span></div>
+</div>
+</article>
+<article id="ch-39" data-volume="一园诗债" data-people="刘姥姥、贾母、贾宝玉、茗烟">
+<header><span class="number">第三十九回</span><h2><span>村妇进城分早谷</span><span>痴儿听雪觅红衣</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>刘姥姥背了新打的粮食、头茬瓜菜进城。这回赶巧贾母要找个积古的老人家说话，叫她坐近些。姥姥听说螃蟹席的花费，拿手一算，乐了。她算的那一桌，长得足够从年头摆到年尾。</p><p>我原当她来还那二十两。她把枣儿、倭瓜、菜蔬往外一掏，我便把算盘收了。她说家里原要先尝鲜，想起姑奶奶们，谁也没舍得动。</p><p>说到大雪天一个红袄姑娘在柴堆里抽柴，外头恰巧报了火警。等平安回来，姥姥已换了一个故事。独宝玉惦记那柴还没抽完，缠着她问出一座庙，还派茗烟去找。他听书，非得把书里的人接回家才肯罢休。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>银数是可复制的整数。这回只读出数目，账里的恩情仍在。</p><pre><code>let 旧银 = 梦.恩银.expect(&quot;一进荣府&quot;);
+let 所携 = [&quot;枣儿&quot;, &quot;倭瓜&quot;, &quot;菜蔬&quot;];
+梦.记(&quot;刘姥姥&quot;, &quot;二进荣府，带来头茬瓜菜&quot;);
+format!(&quot;我原当她来还那{旧银}两。她把{}往外一掏，我便把算盘收了。她说家里原要先尝鲜，想起姑奶奶们，谁也没舍得动。&quot;, 所携.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">刘姥姥</button><span>二进荣府，带来头茬瓜菜</span></div>
+</div>
+</article>
+<article id="ch-40" data-volume="一园诗债" data-people="刘姥姥、贾母、鸳鸯、王熙凤、林黛玉、薛宝钗">
+<header><span class="number">第四十回</span><h2><span>一双重箸翻全席</span><span>半句闲词露禁书</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>贾母领刘姥姥逛园子，到了潇湘馆，姥姥见案上笔砚满满，以为走进哪位哥儿书房。老太太指着黛玉说，这是我外孙女的屋子。老人家把黛玉从头看到脚，好像头一回看见一枝笔也会走路。</p><p>席上，凤姐和鸳鸯给姥姥换了双老沉的四楞筷子。好容易夹起一颗鸽子蛋，手腕一哆嗦，筷尖上空了。那鸽子蛋滚到地下，一屋子人跟着东倒西歪。</p><p>湘云一口饭喷出来，黛玉伏在桌上，惜春离了座，拉着奶妈给自己揉肚子。待到鸳鸯出牙牌令，黛玉情急，竟把《西厢》《牡丹亭》里的话都搬了出来。满屋子只顾笑，宝钗偏在这时候看了她一眼。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>take 从 Some 里取走鸽子蛋，筷尖便成了 None。同一颗蛋再也夹不出第二遍。</p><pre><code>let mut 筷尖 = Some(&quot;鸽子蛋&quot;);
+let 地下 = 筷尖.take().unwrap();
+梦.记(&quot;西厢&quot;, &quot;黛玉行令漏出书中句子&quot;);
+梦.记(&quot;刘姥姥&quot;, &quot;逛园，为贾母博笑&quot;);
+format!(&quot;席上，凤姐和鸳鸯给姥姥换了双老沉的四楞筷子。好容易夹起一颗鸽子蛋，手腕一哆嗦，筷尖上{}。那{地下}滚到地下，一屋子人跟着东倒西歪。&quot;, 筷尖.unwrap_or(&quot;空了&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">西厢</button><span>黛玉行令漏出书中句子</span></div>
+<div><button type="button" class="thread">刘姥姥</button><span>逛园，为贾母博笑</span></div>
+</div>
+</article>
+<article id="ch-41" data-volume="隔窗风雨" data-people="妙玉、刘姥姥、贾宝玉、林黛玉、薛宝钗、袭人">
+<header><span class="number">第四十一回</span><h2><span>梅雪烹茶分净秽</span><span>花房一枕入迷津</span></h2><div class="place">栊翠庵·怡红院</div></header>
+<div class="story"><p>妙玉捧出成窑小盖钟给贾母。贾母喝了半盏，递给刘姥姥。姥姥一口喝完，认真说味儿有些淡。众人笑，她也笑，唯有妙玉的眼睛跟着那只杯子，一直跟到收拾茶器的人手上。</p><p>她另拉钗黛去喝梅花雪水煎的茶，宝玉也跟了进去。听说那只成窑盖钟再不要了，宝玉替姥姥讨了来。她许了，只叫拿到山门外头去交。</p><p>姥姥一时走迷了路，进了怡红院，撞见一位和自己一样满头戴花的亲家母。两个人对着作了好半天揖，她才认出是镜子。等袭人找来，她已在宝玉床上睡熟了。袭人没声张，悄悄开了窗。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>从茶盘末尾取走盖钟，绿玉斗仍在盘里。妙玉眼里要丢的，出了山门倒有人珍惜。</p><pre><code>let mut 茶盘 = vec![&quot;绿玉斗&quot;, &quot;成窑盖钟&quot;];
+let 出门 = 茶盘.pop().unwrap();
+梦.记(&quot;茶钟&quot;, &quot;妙玉嫌弃，宝玉替姥姥讨得&quot;);
+format!(&quot;她另拉钗黛去喝梅花雪水煎的茶，宝玉也跟了进去。听说那只{出门}再不要了，宝玉替姥姥讨了来。她许了，只叫拿到山门外头去交。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">茶钟</button><span>妙玉嫌弃，宝玉替姥姥讨得</span></div>
+</div>
+</article>
+<article id="ch-42" data-volume="隔窗风雨" data-people="王熙凤、刘姥姥、巧姐、薛宝钗、林黛玉、贾惜春">
+<header><span class="number">第四十二回</span><h2><span>病榻起名留巧字</span><span>灯前审案放颦儿</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>要走了，凤姐偏来请教，大姐儿老是闹病，七月初七生的，嫌日子撞得巧。姥姥说，就借这个巧字，往后碰着不如意的事，兴许能遇难成祥。凤姐忙叫平儿记下。</p><p>“巧姐。”凤姐低头叫了一声。屋里多少金的玉的，姥姥送她的这个字最轻，一直带到了最后。</p><p>宝钗另有一桩案子，叫黛玉跪下受审。见她真慌了，却说起自己小时候也偷看过闲书。黛玉从此另眼看她。午后大家议论惜春画园子，黛玉拿姥姥的筷子编排出一幅蝗虫图，又把才认下的这位先生逗得直不起腰。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>match 先拆出月、日，守卫条件再看两数是否相等。刘姥姥从一对相同的数里取了一个“巧”。</p><pre><code>let 生辰 = (7, 7);
+let 乳名 = match 生辰 {
+    (月, 日) if 月 == 日 =&gt; &quot;巧姐&quot;,
+    _ =&gt; &quot;大姐儿&quot;,
+};
+梦.记(&quot;巧姐&quot;, 乳名);
+梦.记(&quot;刘姥姥&quot;, &quot;给凤姐的女儿取名&quot;);
+梦.记(&quot;西厢&quot;, &quot;宝钗私下相劝，黛玉心服&quot;);
+format!(&quot;“{乳名}。”凤姐低头叫了一声。屋里多少金的玉的，姥姥送她的这个字最轻，一直带到了最后。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">巧姐</button><span>巧姐</span></div>
+<div><button type="button" class="thread">刘姥姥</button><span>给凤姐的女儿取名</span></div>
+<div><button type="button" class="thread">西厢</button><span>宝钗私下相劝，黛玉心服</span></div>
+</div>
+</article>
+<article id="ch-43" data-volume="隔窗风雨" data-people="贾母、王熙凤、贾宝玉、茗烟、金钏">
+<header><span class="number">第四十三回</span><h2><span>凑钱满座添生意</span><span>撮土荒郊认故人</span></h2><div class="place">荣国府·水仙庵</div></header>
+<div class="story"><p>贾母嫌凤姐年年替人张罗，偏轮到自己过生日就没趣了，提议大家学小户人家凑份子。你五两我三两，连丫头们也挤在门口打听。尤氏管钱，还没开席，先悄悄退了几份不容易拿出来的钱。</p><p>账房只写了凤姐的生日，宝玉却还记得金钏的。他把茗烟叫到马前，两个人径直往城外跑。</p><p>水仙庵没带香炉，便借一只，撮土安香。茗烟不知祭的是哪一位，替主人祝祷时，把天下一切好处都往那人身上说。宝玉听着低下头去。一阵风吹过，灰白的香烟往城里飘，赶上那边刚开场的戏。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>生辰排在同一个数组。split_at(1) 借出两段，一头设宴，一头设祭。</p><pre><code>let 同日 = [&quot;凤姐&quot;, &quot;金钏&quot;];
+let (府里, 郊外) = 同日.split_at(1);
+梦.记(&quot;金钏&quot;, &quot;生日，宝玉在水仙庵私祭&quot;);
+format!(&quot;账房只写了{}的生日，宝玉却还记得{}的。他把茗烟叫到马前，两个人径直往城外跑。&quot;, 府里[0], 郊外[0])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金钏</button><span>生日，宝玉在水仙庵私祭</span></div>
+</div>
+</article>
+<article id="ch-44" data-volume="隔窗风雨" data-people="王熙凤、贾琏、平儿、贾宝玉、鲍二家的">
+<header><span class="number">第四十四回</span><h2><span>无端挨掌平儿泣</span><span>有意簪花宝玉忙</span></h2><div class="place">荣国府·怡红院</div></header>
+<div class="story"><p>凤姐中途回房，隔窗听见贾琏和鲍二家的拿她的生死说笑，竟还商量着日后扶平儿做正房。她一脚踢开门。里边的人乱作一团，外边赶来劝架的平儿倒先挨了一下。</p><p>凤姐怪她帮着丈夫，贾琏又怪她护着奶奶。两边的手落下来，都落在平儿一个人身上。</p><p>宝玉把她让到怡红院，找出细粉，教她抿一抿才蒸好的胭脂，又去替她挑花。平儿对镜坐下，见有人把一枝并蒂秋蕙拿近来，嫌不衬，又拿远了些。她忍了这半日，到这当儿才掉下泪来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两个人各动一次手。map 忽略动手者的名字，算出来的却是同一个受屈的人。</p><pre><code>let 动手的 = [&quot;凤姐&quot;, &quot;贾琏&quot;];
+let 受屈的 = 动手的.map(|_| &quot;平儿&quot;);
+梦.记(&quot;平儿&quot;, &quot;两头受屈，怡红院理妆&quot;);
+format!(&quot;{}怪她帮着丈夫，{}又怪她护着奶奶。两边的手落下来，都落在{}一个人身上。&quot;, 动手的[0], 动手的[1], 受屈的[0])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">平儿</button><span>两头受屈，怡红院理妆</span></div>
+</div>
+</article>
+<article id="ch-45" data-volume="隔窗风雨" data-people="薛宝钗、林黛玉、贾宝玉">
+<header><span class="number">第四十五回</span><h2><span>燕窝一盏消前隙</span><span>秋雨连窗入短章</span></h2><div class="place">潇湘馆</div></header>
+<div class="story"><p>秋风一起，黛玉又犯了咳嗽。宝钗来看药方，嫌补得太燥，劝她每天拿一点燕窝熬粥。黛玉说，我多要一碗粥，底下不知要添多少闲话。说到这里停了停，又把从前疑心宝钗的种种都说了。</p><p>宝钗说，明日我从家里拿来，吃完了再说。于是单子上添了一味“薛家的燕窝”。这一味还没入口，黛玉已能安安静静地听雨了。</p><p>她写下《秋窗风雨夕》。宝玉披着蓑衣进来，她笑他像个渔翁，才说自己可不像画上的渔婆，脸就红了。临走递给他一盏玻璃绣球灯。他怕摔坏，她说灯值几个钱，跌了人呢？雨地里便多了一个慢慢移去的月亮。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两次 push，各添一笔。药单上有了燕窝，诗稿里有了秋雨。</p><pre><code>let mut 药单 = vec![&quot;旧方&quot;];
+药单.push(&quot;薛家的燕窝&quot;);
+梦.诗稿.push(&quot;秋窗风雨夕&quot;);
+梦.记(&quot;金兰&quot;, &quot;宝钗私送燕窝，黛玉剖心&quot;);
+梦.记(&quot;诗稿&quot;, &quot;添秋窗风雨夕&quot;);
+format!(&quot;宝钗说，明日我从家里拿来，吃完了再说。于是单子上添了一味“{}”。这一味还没入口，黛玉已能安安静静地听雨了。&quot;, 药单.last().unwrap())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金兰</button><span>宝钗私送燕窝，黛玉剖心</span></div>
+<div><button type="button" class="thread">诗稿</button><span>添秋窗风雨夕</span></div>
+</div>
+</article>
+<article id="ch-46" data-volume="隔窗风雨" data-people="鸳鸯、贾赦、邢夫人、贾母、平儿">
+<header><span class="number">第四十六回</span><h2><span>几番好话求鸳配</span><span>一缕青丝断妄心</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>邢夫人奉贾赦的命，来替丈夫讨鸳鸯。她说做姨娘的好处，嫂子说一家人的好处，哥哥带来老爷的狠话。鸳鸯垂手听着。平日这府里找不出第二个比她更会回话的人，今天众人倒爱她是个哑巴。</p><p>到了贾母跟前，她终于开口。只两个字，“不肯”。怕人从中再添出一个“眼下”，她抽出剪刀，一绺头发已在手里。</p><p>贾母气得连王夫人都骂，还是探春站出来说明白，做小婶子的哪里管得到大伯子。众人散去，鸳鸯照旧替老太太安放靠枕。靠枕低了一点她也摸得出来。替她安放后半辈子的那些人，没一个问过她高低。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 认准回答的人。前面那三声“肯”，一句也不能替本人的“不肯”作数。</p><pre><code>let 代答 = [(&quot;太太&quot;, &quot;肯&quot;), (&quot;哥哥&quot;, &quot;肯&quot;), (&quot;嫂子&quot;, &quot;肯&quot;), (&quot;鸳鸯&quot;, &quot;不肯&quot;)];
+let 亲口 = 代答.into_iter().find(|(谁, _)| *谁 == &quot;鸳鸯&quot;).unwrap().1;
+梦.记(&quot;鸳鸯&quot;, &quot;当众明誓，绝不作妾&quot;);
+format!(&quot;到了贾母跟前，她终于开口。只两个字，“{亲口}”。怕人从中再添出一个“眼下”，她抽出剪刀，一绺头发已在手里。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">鸳鸯</button><span>当众明誓，绝不作妾</span></div>
+</div>
+</article>
+<article id="ch-47" data-volume="隔窗风雨" data-people="柳湘莲、薛蟠、贾宝玉、赖尚荣">
+<header><span class="number">第四十七回</span><h2><span>台前误认多情客</span><span>城外惊逢铁面郎</span></h2><div class="place">赖家·北门外</div></header>
+<div class="story"><p>赖家的儿子做了官，请众人热闹三日。贾府的主人坐在自己家仆人堂上，恭贺他们家出了个能做别人主人的儿子。宝玉躲开这一层又一层的称呼，去找许久不见的柳湘莲。</p><p>薛蟠见过他串戏，心里便把“柳湘莲”三个字换作“台上唱戏的”。他自负相识，论起眼前这个人，却一无所知。</p><p>湘莲被他纠缠不休，索性约他往城外走。去时薛蟠催着马跑，回来坐在泥塘边上叫不出声。动手的人怕惹出事来，往远处去了。宝玉有一句替秦钟修坟的话同他才说了一半，如今也不知寄往哪里。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>把一个人的姓名与他的戏中身份相比较，== 给了个干净利落的否定。</p><pre><code>let 自报 = &quot;柳湘莲&quot;;
+let 薛蟠以为 = &quot;台上唱戏的&quot;;
+let 认得 = 自报 == 薛蟠以为;
+梦.记(&quot;柳湘莲&quot;, &quot;痛打薛蟠，暂避他乡&quot;);
+format!(&quot;薛蟠见过他串戏，心里便把“{自报}”三个字换作“{薛蟠以为}”。他自负相识，论起眼前这个人，却{}。&quot;, if 认得 { &quot;果真相知&quot; } else { &quot;一无所知&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">柳湘莲</button><span>痛打薛蟠，暂避他乡</span></div>
+</div>
+</article>
+<article id="ch-48" data-volume="隔窗风雨" data-people="香菱、林黛玉、薛宝钗、薛蟠">
+<header><span class="number">第四十八回</span><h2><span>远客出门空院静</span><span>香菱对月满阶霜</span></h2><div class="place">蘅芜苑·潇湘馆</div></header>
+<div class="story"><p>薛蟠要出门学做买卖，香菱得空搬进园里，才安下铺盖就去叩潇湘馆的门。黛玉听说她要学诗，把书往外一抽，圈出王维的五言，嘱咐先仔细揣摩。教的人没摆架子，学的人也就不肯客气了。</p><p>头一稿，像旧诗的月亮。再来，只照见月色。她蹲在树根底下拿簪子抠土，吃饭时筷子也忘了往嘴里送。夜深，一轮月亮又爬上她的枕头。</p><p>睡梦里她忽然喊出声来，这一首难道还不好？诗中楼上的人在想远方的人，水边的人也在同一个月色里迟迟未归。许多年前灯市上丢了一个孩子。我第一次听她亲口说，别离是什么滋味。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>迭代器只向前走了两次。第三稿留在后头，要等香菱睡着了才肯来。</p><pre><code>let 月稿 = [&quot;像旧诗的月亮&quot;, &quot;只照见月色&quot;, &quot;照见两地的人&quot;];
+let mut 重作 = 月稿.iter();
+let 初稿 = 重作.next().unwrap();
+let 二稿 = 重作.next().unwrap();
+梦.记(&quot;英莲&quot;, &quot;香菱随黛玉学诗，梦得佳句&quot;);
+format!(&quot;头一稿，{初稿}。再来，{二稿}。她蹲在树根底下拿簪子抠土，吃饭时筷子也忘了往嘴里送。夜深，一轮月亮又爬上她的枕头。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">英莲</button><span>香菱随黛玉学诗，梦得佳句</span></div>
+</div>
+</article>
+<article id="ch-49" data-volume="隔窗风雨" data-people="薛宝琴、史湘云、林黛玉、香菱、邢岫烟、李纹、李绮">
+<header><span class="number">第四十九回</span><h2><span>飞雪暗铺千树玉</span><span>凫毛巧缀一身春</span></h2><div class="place">芦雪广·栊翠庵</div></header>
+<div class="story"><p>香菱的第三首诗果然赢得了满堂喝彩。恰逢各家的亲眷接二连三进京，园门口的轿子像一匣倒出来的彩线，牵进好几位新姑娘。连一向爱热闹的宝玉都忙得记不清排行。</p><p>几位新客里，贾母独疼薛宝琴，拿了一领凫靥裘给她。众人不信那金翠灿烂的毛竟出在野鸭头上。次日推窗一看，偌大的园子倒只剩了一种颜色。</p><p>这边湘云索性挽起袖子烤鹿肉，吃得脸颊发烫。黛玉笑她们一群要饭的，湘云叫她等着，等自己吃饱，锦心绣口都要回来了。雪越下越厚，旧脚印还没埋完，新脚印已乱七八糟踩上去。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>last 借出新客名单的末一人。她身上的凫靥裘，要到下一回的雪坡上才算穿对了地方。</p><pre><code>let 新客 = [&quot;邢岫烟&quot;, &quot;李纹&quot;, &quot;李绮&quot;, &quot;薛宝琴&quot;];
+let 着裘 = 新客.last().unwrap();
+梦.记(&quot;薛宝琴&quot;, &quot;贾母赠凫靥裘&quot;);
+梦.记(&quot;邢岫烟&quot;, &quot;随父母投奔邢夫人&quot;);
+format!(&quot;几位新客里，贾母独疼{}，拿了一领凫靥裘给她。众人不信那金翠灿烂的毛竟出在野鸭头上。次日推窗一看，偌大的园子倒只剩了一种颜色。&quot;, 着裘)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">薛宝琴</button><span>贾母赠凫靥裘</span></div>
+<div><button type="button" class="thread">邢岫烟</button><span>随父母投奔邢夫人</span></div>
+</div>
+</article>
+<article id="ch-50" data-volume="隔窗风雨" data-people="王熙凤、史湘云、林黛玉、薛宝琴、贾宝玉、妙玉、贾母">
+<header><span class="number">第五十回</span><h2><span>抢句三娇分雪色</span><span>输诗一客乞梅香</span></h2><div class="place">芦雪广·暖香坞</div></header>
+<div class="story"><p>凤姐说，自己只会起个粗头。一夜北风紧。她把这五个字搁下，笑着走了。窗外的雪像得了号令，越发铺天盖地。屋里一人接半句，轮到湘云，先前烤的鹿肉果然都有了用处。</p><p>到后来，湘云、黛玉、宝琴三个人争得笔墨都跟不上，湘云一个人就抢了三次。宝玉在旁边咽下好几个半句，领了个落第的罚，去栊翠庵向妙玉要一枝红梅。</p><p>黛玉拦住要跟去的婆子，笑道，有人跟着倒要不来了。宝玉果然擎了梅花回来。远处坡上，宝琴披一领翠裘，身后的小丫头也捧着一瓶红梅。贾母直说，家里挂的那幅雪景，没有眼前的好。暖香坞又摆开纸砚制灯谜。这场雪，从诗里一直下到了谜底。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一张名单记谁在场，一张记谁抢到句子。没抢着的那一个，偏替大家带回梅花。</p><pre><code>let 抢句 = [&quot;湘云&quot;, &quot;黛玉&quot;, &quot;宝琴&quot;, &quot;湘云&quot;, &quot;湘云&quot;];
+let 落第 = [&quot;湘云&quot;, &quot;宝玉&quot;, &quot;黛玉&quot;, &quot;宝琴&quot;].into_iter().find(|人| !抢句.contains(人)).unwrap();
+梦.记(&quot;诗社&quot;, &quot;芦雪广联句，罚宝玉乞红梅&quot;);
+梦.记(&quot;薛宝琴&quot;, &quot;山坡踏雪，红梅映翠裘&quot;);
+format!(&quot;到后来，{}三个人争得笔墨都跟不上，湘云一个人就抢了{}次。{落第}在旁边咽下好几个半句，领了个落第的罚，去栊翠庵向妙玉要一枝红梅。&quot;, 抢句[..3].join(&quot;、&quot;), 抢句.iter().filter(|&amp;&amp;人| 人 == &quot;湘云&quot;).count())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗社</button><span>芦雪广联句，罚宝玉乞红梅</span></div>
+<div><button type="button" class="thread">薛宝琴</button><span>山坡踏雪，红梅映翠裘</span></div>
+</div>
+</article>
+<article id="ch-51" data-volume="针线与账" data-people="薛宝琴、林黛玉、晴雯、贾宝玉、袭人">
+<header><span class="number">第五十一回</span><h2><span>怀古十章藏物事</span><span>伤寒一纸换医家</span></h2><div class="place">大观园·怡红院</div></header>
+<div class="story"><p>宝琴把从小跟父亲走过的山川名胜写成十首诗，每一首里还藏了件俗物，叫姐姐们猜。有人嫌末两处是戏里才有的地方，黛玉不许删。戏台上那样真切的离别，怎么到了纸上，倒不算去过呢？</p><p>于是八处山川和《蒲东寺》《梅花观》两个戏里的地方，同留在一张纸上。灯移过来，人人拿手指蒙住自己的谜底。</p><p>袭人因母病回了家，晴雯夜里贪玩受了凉。请来一位胡大夫，宝玉看过方子，忙着另请高明。方才纸上藏着十件东西，猜不出原可明天再猜。床帐里却只有一个晴雯，谁敢拿她试第二回？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>split_at(8) 把十个题目分作八与二。两段借的仍是同一张纸，黛玉不肯少一个。</p><pre><code>let 诗题 = [&quot;赤壁&quot;, &quot;交趾&quot;, &quot;钟山&quot;, &quot;淮阴&quot;, &quot;广陵&quot;, &quot;桃叶渡&quot;, &quot;青冢&quot;, &quot;马嵬&quot;, &quot;蒲东寺&quot;, &quot;梅花观&quot;];
+let (路上, 戏里) = 诗题.split_at(8);
+梦.记(&quot;薛宝琴&quot;, &quot;十首怀古诗作谜&quot;);
+format!(&quot;于是{0}处山川和《{1}》《{2}》两个戏里的地方，同留在一张纸上。灯移过来，人人拿手指蒙住自己的谜底。&quot;, 路上.len(), 戏里[0], 戏里[1])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">薛宝琴</button><span>十首怀古诗作谜</span></div>
+</div>
+</article>
+<article id="ch-52" data-volume="针线与账" data-people="平儿、晴雯、贾宝玉、坠儿、麝月">
+<header><span class="number">第五十二回</span><h2><span>一镯归来瞒众口</span><span>千针缝到晓钟残</span></h2><div class="place">怡红院</div></header>
+<div class="story"><p>平儿那只失踪的虾须镯找回来了。偷镯子的坠儿偏在宝玉房里。平儿只悄悄告诉麝月，怕坏了旁人的名声。晴雯听见，气得撑起病身，还是把人撵了出去。她这脾气，连替她打算的人也费解。</p><p>偏又有桩祸事。宝玉把贾母给的雀金裘烧了个洞，街上的匠人都不敢接。晴雯拆里子，界经纬，做一阵歇一阵。青、金、碧。青、金、碧。天光渐亮，指下的花纹终于一行行接上了。</p><p>补完，她连说不像的力气也没有了，往枕上一栽。宝玉捧到灯前，翻来覆去找原来的洞。我看得很清楚，衣裳已经好了，晴雯的手还在被窝外头，食指弯着，仿佛还勾住一根线。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 找到破口的字节位置。再量出方框的 UTF-8 字节数，针脚才不会落在半个汉字上。</p><pre><code>let mut 雀金裘 = String::from(&quot;青金碧青□碧青金碧&quot;);
+let 破处 = 雀金裘.find('□').unwrap();
+雀金裘.replace_range(破处..破处 + '□'.len_utf8(), &quot;金&quot;);
+let 齐整 = 雀金裘 == &quot;青金碧&quot;.repeat(3);
+梦.雀金裘 = Some(雀金裘);
+梦.记(&quot;晴雯&quot;, &quot;病补雀金裘&quot;);
+梦.记(&quot;雀金裘&quot;, &quot;晴雯补合，宝玉次日穿去&quot;);
+format!(&quot;偏又有桩祸事。宝玉把贾母给的雀金裘烧了个洞，街上的匠人都不敢接。晴雯拆里子，界经纬，做一阵歇一阵。青、金、碧。青、金、碧。天光渐亮，指下的花纹{}。&quot;, if 齐整 { &quot;终于一行行接上了&quot; } else { &quot;还断着一行&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">晴雯</button><span>病补雀金裘</span></div>
+<div><button type="button" class="thread">雀金裘</button><span>晴雯补合，宝玉次日穿去</span></div>
+</div>
+</article>
+<article id="ch-53" data-volume="针线与账" data-people="贾珍、乌进孝、贾母、王熙凤">
+<header><span class="number">第五十三回</span><h2><span>庄头报歉单犹厚</span><span>祠内传盘夜未央</span></h2><div class="place">宁国府·荣国府</div></header>
+<div class="story"><p>年关到了，宁府门口等来一队裹着雪泥的车马。黑山庄的乌进孝一进门先告歉，天时不好。跟着展出来一张单子，长到我疑心他把山里的飞禽走兽都点过名了。</p><p>末了折银二千五百两。贾珍原盼着五千两，捏着单子翻过来看看，背面竟还缺着二千五百两。乌进孝站在炭火旁，靴上的雪化了一圈。</p><p>除夕进祠堂，供菜一盘盘从门外传进去，越靠里头辈分越高。宝玉站在队里，手里的热碗还没暖到指尖，就要递给下一位。过了年，荣府又扎灯设宴。两府最不会耽搁的，是把今年过得同去年一样。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>下划线只是给看账的人分位，2_500 仍是二千五百。那笔缺口须从指望里减去实收。</p><pre><code>let 地租 = 2_500;
+let 指望 = 5_000;
+let 落空 = 指望 - 地租;
+梦.记(&quot;家计&quot;, &quot;乌庄头交租，远少于贾珍指望&quot;);
+format!(&quot;末了折银{地租}两。贾珍原盼着{指望}两，捏着单子翻过来看看，背面竟还缺着{落空}两。乌进孝站在炭火旁，靴上的雪化了一圈。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家计</button><span>乌庄头交租，远少于贾珍指望</span></div>
+</div>
+</article>
+<article id="ch-54" data-volume="针线与账" data-people="贾母、王熙凤、女先儿">
+<header><span class="number">第五十四回</span><h2><span>高台说破才人套</span><span>矮凳笑翻散席谣</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>元宵夜，女先儿抱着弦子坐下，才讲到一位告老还乡的老爷有个知书识礼的小姐，贾母就笑了。她说，往下别讲了，定有个年少才高的亲戚借住她家。说书的忙起身，问老太太听过哪一部。</p><p>老太太把这段“名门小姐、俊俏书生、后花园相会”一气讲完，问她，那些奶妈、丫头、看门的婆子，到了紧要关头都哪里去了？台下伺候的人一齐笑了，这回书里终于有了她们。</p><p>凤姐接着讲一家子过正月半，众人等着下文，她却将两手一摊，聋子放炮仗，散了。大家嚷着不准散。可门上听差的小子已经站了起来，拍拍凳子，预备把一晚上的瓜子壳扫到一处。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两列名单，一列是说书人讲出来的，一列是贾母看出少了的。后一列此刻都在台下。</p><pre><code>let 旧套 = [&quot;名门小姐&quot;, &quot;俊俏书生&quot;, &quot;后花园相会&quot;];
+let 缺席 = [&quot;奶妈&quot;, &quot;丫头&quot;, &quot;看门的婆子&quot;];
+梦.记(&quot;元宵&quot;, &quot;贾母掰谎，凤姐说笑话&quot;);
+format!(&quot;老太太把这段“{}”一气讲完，问她，那些{}，到了紧要关头都哪里去了？台下伺候的人一齐笑了，这回书里终于有了她们。&quot;, 旧套.join(&quot;、&quot;), 缺席.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">元宵</button><span>贾母掰谎，凤姐说笑话</span></div>
+</div>
+</article>
+<article id="ch-55" data-volume="针线与账" data-people="贾探春、赵姨娘、李纨、王熙凤、平儿">
+<header><span class="number">第五十五回</span><h2><span>暂掌家门翻旧例</span><span>亲生母女隔公堂</span></h2><div class="place">秋爽斋</div></header>
+<div class="story"><p>凤姐小产后久病，管家的钥匙暂时交给李纨、探春，宝钗也来照应。第一件扎手的事便从探春自己屋里来。赵姨娘的兄弟死了。管事的媳妇明明记得规矩，只捧着一张白纸来问，姑娘赏多少？</p><p>探春叫取旧账。照例，二十两。赵姨娘冲进来，要她替亲舅舅争一争。探春坐在上首，声音稳稳的，问，谁是我舅舅？</p><p>她在族谱上只有一位母亲，姓王。眼前这个把她生下来的人，从没有资格在族谱上教她叫一声舅舅。平儿来时，探春的眼泪已掉在新账上，晾干了，纸总有一处不平。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先按身份查例，再从那一对里取银数。查找的条件里，没有“亲舅舅”三字。</p><pre><code>let 旧账 = [(&quot;家生&quot;, 20), (&quot;外头&quot;, 40)];
+let 身份 = &quot;家生&quot;;
+let 银 = 旧账.into_iter().find(|(例, _)| *例 == 身份).unwrap().1;
+梦.记(&quot;贾探春&quot;, &quot;按旧例批二十两，母女争执&quot;);
+format!(&quot;探春叫取旧账。照例，{银}两。赵姨娘冲进来，要她替亲舅舅争一争。探春坐在上首，声音稳稳的，问，谁是我舅舅？&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾探春</button><span>按旧例批二十两，母女争执</span></div>
+</div>
+</article>
+<article id="ch-56" data-volume="针线与账" data-people="贾探春、薛宝钗、平儿、甄宝玉、贾宝玉">
+<header><span class="number">第五十六回</span><h2><span>竹有新租花有主</span><span>镜中公子梦中逢</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>探春问，姑娘们月钱里已经有了买头油脂粉的钱，怎么官中还得再买一份不好的来？问完这笔小账，她从窗子往外看。竹林、稻田、池塘，满园子都是账上没有的进项。</p><p>竹林、花圃、稻田、荷塘，一处处派给熟悉的婆子照管，余利归她们。宝钗又拦住，要给那些分不到园子的也留一份好处。</p><p>江南甄家来了几位女客，说起她们家的宝玉，竟和这一个丝毫不差。这晚他梦见走到另一座园子，看见另一个自己也在床上做梦。他喊宝玉，那人答应了。睁眼一看，镜子里的少年也刚刚睁眼。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>filter 把正殿留在分派清单之外。剩下的几处，下一笔进项都得算到具体的人头上。</p><pre><code>let 园产 = [&quot;竹林&quot;, &quot;花圃&quot;, &quot;稻田&quot;, &quot;荷塘&quot;, &quot;正殿&quot;];
+let 分派 = 园产.into_iter().filter(|地| *地 != &quot;正殿&quot;).collect::&lt;Vec&lt;_&gt;&gt;();
+梦.记(&quot;大观园&quot;, &quot;探春分派园产，宝钗主张均沾&quot;);
+梦.记(&quot;贾探春&quot;, &quot;兴利除弊，裁去重支&quot;);
+梦.记(&quot;甄宝玉&quot;, &quot;来客述及，梦中相见&quot;);
+format!(&quot;{}，一处处派给熟悉的婆子照管，余利归她们。宝钗又拦住，要给那些分不到园子的也留一份好处。&quot;, 分派.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>探春分派园产，宝钗主张均沾</span></div>
+<div><button type="button" class="thread">贾探春</button><span>兴利除弊，裁去重支</span></div>
+<div><button type="button" class="thread">甄宝玉</button><span>来客述及，梦中相见</span></div>
+</div>
+</article>
+<article id="ch-57" data-volume="针线与账" data-people="紫鹃、贾宝玉、林黛玉、薛姨妈、邢岫烟">
+<header><span class="number">第五十七回</span><h2><span>一句归南痴病起</span><span>半床春暖好言来</span></h2><div class="place">潇湘馆·怡红院</div></header>
+<div class="story"><p>紫鹃知道有些话姑娘一辈子也问不出口。恰好宝玉来找她说话，她便若无其事地告诉他，明年开春，林家要接姑娘回苏州去。说完理一理鬓边的头发，半天听不见回话。</p><p>回去他连人也不认得了。瞧见架上有只小船，慌忙塞进被窝里，以为没了这个，林妹妹就走不成。等紫鹃来了，他死死攥住她的袖子。</p><p>黛玉听到信儿也急得喘不上气。薛姨妈来陪她，竟笑着说起不如把她配给宝玉。紫鹃在旁立刻接道，既这么想，怎么不去说？大人们都笑她心急。两家给岫烟和薛蝌说亲，却没用她催过一声。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>position 找到船的位置，remove 把它取下。架上别的东西挪拢，空位也没了。</p><pre><code>let mut 架上 = vec![&quot;玻璃罩&quot;, &quot;小船&quot;, &quot;钟表&quot;];
+let 船位 = 架上.iter().position(|物| *物 == &quot;小船&quot;).unwrap();
+let 藏起 = 架上.remove(船位);
+梦.记(&quot;木石&quot;, &quot;紫鹃试言回苏州，宝玉病倒&quot;);
+梦.记(&quot;邢岫烟&quot;, &quot;与薛蝌议亲&quot;);
+format!(&quot;回去他连人也不认得了。瞧见架上有只{藏起}，慌忙塞进被窝里，以为没了这个，林妹妹就走不成。等紫鹃来了，他死死攥住她的袖子。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">木石</button><span>紫鹃试言回苏州，宝玉病倒</span></div>
+<div><button type="button" class="thread">邢岫烟</button><span>与薛蝌议亲</span></div>
+</div>
+</article>
+<article id="ch-58" data-volume="针线与账" data-people="藕官、芳官、菂官、蕊官、贾宝玉">
+<header><span class="number">第五十八回</span><h2><span>杏花树下烧残纸</span><span>戏散人间认旧情</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>宫中有丧，家里的戏班子散了。愿回家的领了钱走，留下的分到各房。芳官来怡红院，藕官跟了黛玉。清明那日，婆子捉住藕官在杏树下烧纸，宝玉连给谁烧的也不知道，先说是自己吩咐的。</p><p>芳官悄悄告诉他，从前台上是藕官和菂官做夫妻。后来菂官死了，换蕊官来演。藕官仍按日子烧纸，待新来的也一样尽心。</p><p>有人问藕官，既怀念旧人，又怎么肯同新人好？她拿世上续弦的人打了个比方。宝玉听得出神。搭台的时候要真哭，散了班却有人来查，谁许你当真的？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>从戏单的每一对里略去行当，只取本名。小生小旦卸了妆，还剩下藕官和菂官。</p><pre><code>let 戏单 = [(&quot;小生&quot;, &quot;藕官&quot;), (&quot;小旦&quot;, &quot;菂官&quot;)];
+let 搭档 = 戏单.map(|(_, 名)| 名).join(&quot;和&quot;);
+梦.记(&quot;戏班&quot;, &quot;散班，芳官入怡红院&quot;);
+梦.记(&quot;藕官&quot;, &quot;杏下私祭菂官&quot;);
+format!(&quot;芳官悄悄告诉他，从前台上是{搭档}做夫妻。后来菂官死了，换蕊官来演。藕官仍按日子烧纸，待新来的也一样尽心。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">戏班</button><span>散班，芳官入怡红院</span></div>
+<div><button type="button" class="thread">藕官</button><span>杏下私祭菂官</span></div>
+</div>
+</article>
+<article id="ch-59" data-volume="针线与账" data-people="莺儿、春燕、芳官、贾宝玉">
+<header><span class="number">第五十九回</span><h2><span>莺儿折柳编花篮</span><span>春燕穿庭避竹条</span></h2><div class="place">柳叶渚·怡红院</div></header>
+<div class="story"><p>莺儿折了几枝嫩柳，随手编成一只小篮子，再把花穿进去。春燕急得跟在后头捡断枝，说快别折了，我姨妈守着这一片，比守着自己的头发还紧。莺儿说从前不都是随便折的么？</p><p>石上记着“探春分派园产，宝钗主张均沾”。同一根柳条，落在莺儿手中是一枝春色，落在看园人手中是一份出息。两样怎么偏从春燕身上讨？</p><p>她娘追着打到怡红院，又牵出芳官洗头的一盆水。小丫头们搬出管家奶奶的名号，方才天不怕地不怕的母亲，忽然求女儿替自己说句好话。花篮子早送走了，一路掉的柳叶还没人扫。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一根柳条有两种价钱。往回查“大观园”最近一笔，就知道价钱从哪一回起变了。</p><pre><code>let 原委 = 梦.查(&quot;大观园&quot;);
+let 取用 = [(&quot;莺儿&quot;, &quot;一枝春色&quot;), (&quot;看园人&quot;, &quot;一份出息&quot;)];
+梦.记(&quot;大观园&quot;, &quot;柳条有主，春燕受气&quot;);
+format!(&quot;石上记着“{原委}”。同一根柳条，落在{}手中是{}，落在{}手中是{}。两样怎么偏从春燕身上讨？&quot;, 取用[0].0, 取用[0].1, 取用[1].0, 取用[1].1)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>柳条有主，春燕受气</span></div>
+</div>
+</article>
+<article id="ch-60" data-volume="针线与账" data-people="芳官、贾环、赵姨娘、柳五儿、柳嫂子">
+<header><span class="number">第六十回</span><h2><span>香粉调包惊上下</span><span>甜浆转手起风波</span></h2><div class="place">怡红院·厨房</div></header>
+<div class="story"><p>贾环看见芳官有蔷薇硝，开口要些送给彩云。芳官手边没了，拿茉莉粉包了给他。两样东西都是白的，原以为抹开也就罢了。赵姨娘闻出香味不对，领着一肚子旧气冲进怡红院。</p><p>为这一包拿茉莉粉充的蔷薇硝，几个才散班的小戏子围上来，真刀真枪演了场闹剧。另一瓶玫瑰露却正悄悄走过一条路，宝玉、芳官、柳五儿、五儿舅母。</p><p>五儿身子弱，喝到一点甜，想着也给表兄送去些。舅家回了一包茯苓霜。她揣着谢礼进园，天已经黑了。巡夜的林之孝家的把灯往她手上一照，又是一包白粉。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 没找着蔷薇硝，unwrap_or 拿匣里的另一包顶替。这个退而求其次的决定，后头有人不依。</p><pre><code>let 索要 = &quot;蔷薇硝&quot;;
+let 匣中 = [&quot;茉莉粉&quot;];
+let 纸包 = 匣中.iter().find(|&amp;&amp;物| 物 == 索要).unwrap_or(&amp;匣中[0]);
+let 瓶中 = [&quot;宝玉&quot;, &quot;芳官&quot;, &quot;柳五儿&quot;, &quot;五儿舅母&quot;];
+梦.记(&quot;玫瑰露&quot;, &quot;芳官分给五儿，舅家回赠茯苓霜&quot;);
+format!(&quot;为这一包拿{纸包}充的{索要}，几个才散班的小戏子围上来，真刀真枪演了场闹剧。另一瓶玫瑰露却正悄悄走过一条路，{}。&quot;, 瓶中.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">玫瑰露</button><span>芳官分给五儿，舅家回赠茯苓霜</span></div>
+</div>
+</article>
+<article id="ch-61" data-volume="花签散尽" data-people="平儿、柳五儿、柳嫂子、彩云、贾宝玉、贾探春">
+<header><span class="number">第六十一回</span><h2><span>牵连一案双瓶露</span><span>放过三分两院安</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>柳嫂子的厨房丢了，五儿也叫人关了一夜。证据摆了满桌，一瓶露，一包霜，偏和王夫人房里少的东西对得上。秦显家的忙着接管厨房，给看门的、管事的都送过礼了，连新账也翻开了一页。</p><p>平儿从头细问。我替五儿作证，“芳官分给五儿，舅家回赠茯苓霜”。王夫人那瓶却是彩云拿给赵姨娘的。味道相同，来路不同。</p><p>宝玉肯把事揽过去，平儿索性借这个台阶放了众人，也全了探春的脸面。柳嫂子回到厨房，锅还是温的。秦显家的抹着眼泪回去，那几份已经送出去的礼，谁也没提起来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>平儿对照的是两瓶东西各从谁手里来。第二个字段不相等，外观再像也不能并作一案。</p><pre><code>let 来路 = 梦.查(&quot;玫瑰露&quot;);
+let 两瓶 = [(&quot;五儿&quot;, &quot;芳官&quot;), (&quot;赵姨娘&quot;, &quot;彩云&quot;)];
+let 同源 = 两瓶[0].1 == 两瓶[1].1;
+梦.记(&quot;玫瑰露&quot;, &quot;平儿查清两路，五儿脱冤&quot;);
+梦.记(&quot;平儿&quot;, &quot;劝凤姐宽放，柳嫂子复职&quot;);
+format!(&quot;平儿从头细问。我替五儿作证，“{来路}”。王夫人那瓶却是彩云拿给赵姨娘的。味道相同，来路{}。&quot;, if 同源 { &quot;也同&quot; } else { &quot;不同&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">玫瑰露</button><span>平儿查清两路，五儿脱冤</span></div>
+<div><button type="button" class="thread">平儿</button><span>劝凤姐宽放，柳嫂子复职</span></div>
+</div>
+</article>
+<article id="ch-62" data-volume="花签散尽" data-people="史湘云、香菱、贾宝玉、袭人、贾探春">
+<header><span class="number">第六十二回</span><h2><span>花下酣眠铺绣褥</span><span>泥中误染换红裙</span></h2><div class="place">芍药栏·石榴树下</div></header>
+<div class="story"><p>宝玉生日，园里找出好几个同日生的人，连平儿也躲不过，叫大家按在上席。探春闲下来，望着池塘说，咱们家要坏，必得先从家里坏起来。话音未落，满园子忽然少了一个最响的人。</p><p>在芍药栏找到了湘云。一把扇子掉在地上，半埋在落花里。蜜蜂绕着她飞。众人俯下身去听，她睡梦里还在押韵。</p><p>另一头，香菱斗草跌坐在水洼里，急得只管低头抖那条石榴红裙。宝玉请袭人找一条一样的换上，自己把她撇下的两枝草并排埋好。这天的花，大半落在了有人接的地方。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>找不到人时略过，找到时连地方和人名一起带回来。读到芍药栏，find_map 便停了。</p><pre><code>let 找遍 = [(&quot;水边&quot;, None), (&quot;石后&quot;, None), (&quot;芍药栏&quot;, Some(&quot;湘云&quot;))];
+let (何处, 谁) = 找遍.into_iter().find_map(|(地, 人)| 人.map(|名| (地, 名))).unwrap();
+梦.记(&quot;史湘云&quot;, &quot;醉眠芍药花间&quot;);
+梦.记(&quot;英莲&quot;, &quot;斗草污裙，袭人送来替换&quot;);
+format!(&quot;在{何处}找到了{谁}。一把扇子掉在地上，半埋在落花里。蜜蜂绕着她飞。众人俯下身去听，她睡梦里还在押韵。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">史湘云</button><span>醉眠芍药花间</span></div>
+<div><button type="button" class="thread">英莲</button><span>斗草污裙，袭人送来替换</span></div>
+</div>
+</article>
+<article id="ch-63" data-volume="花签散尽" data-people="贾宝玉、袭人、林黛玉、薛宝钗、贾探春、贾敬、尤氏">
+<header><span class="number">第六十三回</span><h2><span>花名一掣群芳笑</span><span>夜鼓才歇道院惊</span></h2><div class="place">怡红院·宁国府</div></header>
+<div class="story"><p>白天的生日过完，袭人她们还要用自己的钱再给宝玉过一次。门一闩，平日端盘子的也上了席。有人摇一摇签筒，细竹片相撞，听来同园门外的梆子不是一个时辰。</p><p>宝钗掣了牡丹，探春掣了杏花，湘云掣了海棠，黛玉掣了芙蓉，袭人掣了桃花。签上说探春要得贵婿，大家闹着要抬她出去。湘云一看自己的海棠竟也睡着了，忙把签子藏起来。</p><p>天亮后，东府传来消息，一心求长生的贾敬服丹死了。家中男人都不在，尤氏独自叫人套车、请医、锁住道士。夜来还怕惊了人的几个姑娘，分头去寻素净的衣裳，花签留在桌上，无人来收。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>花签按这一夜的故事排定。map 将人名与花名写成句子，后文再循花名回看。</p><pre><code>let 花签 = [(&quot;宝钗&quot;, &quot;牡丹&quot;), (&quot;探春&quot;, &quot;杏花&quot;), (&quot;湘云&quot;, &quot;海棠&quot;), (&quot;黛玉&quot;, &quot;芙蓉&quot;), (&quot;袭人&quot;, &quot;桃花&quot;)];
+let 签谱 = 花签.map(|(人, 花)| format!(&quot;{人}掣了{花}&quot;));
+梦.记(&quot;花签&quot;, &quot;宝钗牡丹，黛玉芙蓉，探春杏花&quot;);
+梦.记(&quot;贾敬&quot;, &quot;服丹亡故，尤氏主持丧事&quot;);
+format!(&quot;{}。签上说探春要得贵婿，大家闹着要抬她出去。湘云一看自己的海棠竟也睡着了，忙把签子藏起来。&quot;, 签谱.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">花签</button><span>宝钗牡丹，黛玉芙蓉，探春杏花</span></div>
+<div><button type="button" class="thread">贾敬</button><span>服丹亡故，尤氏主持丧事</span></div>
+</div>
+</article>
+<article id="ch-64" data-volume="花签散尽" data-people="林黛玉、贾宝玉、薛宝钗、贾琏、尤二姐">
+<header><span class="number">第六十四回</span><h2><span>五美入诗翻旧案</span><span>九龙随佩引新情</span></h2><div class="place">潇湘馆·宁国府</div></header>
+<div class="story"><p>黛玉掩了门，案上有新写的诗。宝玉看她备了香，又不肯说为谁，便也不追问。等得一卷纸在手中展开，竟是五位古时女子，一个一个从旧书里走了出来。</p><p>西施、虞姬、明妃、绿珠、红拂。有人嫌她们做得不对，黛玉偏问，轮到每个人头上，当时有几条路容她选？宝玉把五张纸叠齐，替她题作《五美吟》。</p><p>宁府搭着孝棚，贾琏却留心起前来帮忙的尤二姐，悄悄递过去一块九龙佩。那位正要成为故事里人的女子，把佩子交还又收下。隔一堵墙，潇湘馆的墨还没干。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>数组里是五位女子，诗箧中只添一题。到第九十七回，这一题也在火里。</p><pre><code>let 五美 = [&quot;西施&quot;, &quot;虞姬&quot;, &quot;明妃&quot;, &quot;绿珠&quot;, &quot;红拂&quot;];
+梦.诗稿.push(&quot;五美吟&quot;);
+梦.记(&quot;诗稿&quot;, &quot;五美吟成&quot;);
+梦.记(&quot;尤二姐&quot;, &quot;贾琏以九龙佩传意&quot;);
+format!(&quot;{}。有人嫌她们做得不对，黛玉偏问，轮到每个人头上，当时有几条路容她选？宝玉把五张纸叠齐，替她题作《五美吟》。&quot;, 五美.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗稿</button><span>五美吟成</span></div>
+<div><button type="button" class="thread">尤二姐</button><span>贾琏以九龙佩传意</span></div>
+</div>
+</article>
+<article id="ch-65" data-volume="花签散尽" data-people="贾琏、尤二姐、尤三姐、兴儿、贾蓉">
+<header><span class="number">第六十五回</span><h2><span>小院新添二奶奶</span><span>高楼独待柳郎来</span></h2><div class="place">花枝巷</div></header>
+<div class="story"><p>贾琏借了族中晚辈的手，在府外另赁一处院子，悄悄把尤二姐娶进去。新帐子、新妆奁、新买的小丫头，样样都是簇新的，独有一声“二奶奶”，从荣府里借出来，没敢打借条。</p><p>荣府的二奶奶姓王，花枝巷的二奶奶姓尤。兴儿在新奶奶跟前学旧奶奶说话，笑得她前仰后合。笑完，她要他再讲一遍，尤其那个笑里藏刀的地方。</p><p>尤三姐不肯也叫他们安放到一处好看的小院里。家里逼她说个主意，她真说出了一个名字。五年前台上那个人，柳湘莲。说完便收拾了妆饰，坐等这桩从没有同对方商量过的婚事。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>从名字开头取一个完整的汉字。两扇门里的称呼一模一样，姓却不同。</p><pre><code>let 门牌 = [(&quot;荣府&quot;, &quot;王熙凤&quot;), (&quot;花枝巷&quot;, &quot;尤二姐&quot;)];
+let 同称 = 门牌.map(|(地, 人)| format!(&quot;{地}的二奶奶姓{}&quot;, 人.chars().next().unwrap()));
+梦.记(&quot;尤二姐&quot;, &quot;另居花枝巷，听兴儿谈凤姐&quot;);
+梦.记(&quot;尤三姐&quot;, &quot;非柳湘莲不嫁&quot;);
+format!(&quot;{}。兴儿在新奶奶跟前学旧奶奶说话，笑得她前仰后合。笑完，她要他再讲一遍，尤其那个笑里藏刀的地方。&quot;, 同称.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">尤二姐</button><span>另居花枝巷，听兴儿谈凤姐</span></div>
+<div><button type="button" class="thread">尤三姐</button><span>非柳湘莲不嫁</span></div>
+</div>
+</article>
+<article id="ch-66" data-volume="花签散尽" data-people="柳湘莲、尤三姐、贾琏、薛蟠、贾宝玉">
+<header><span class="number">第六十六回</span><h2><span>鸳鸯剑送鸳鸯恨</span><span>冷面郎随冷月行</span></h2><div class="place">花枝巷·郊外</div></header>
+<div class="story"><p>柳湘莲在路上救了遭劫的薛蟠，旧日冤家结为兄弟。贾琏遇着他们，正好做媒。湘莲以家传鸳鸯剑为定，回京一问，听见宁府两字，忽又生疑。宝玉说自己小时候常同尤家姐妹玩耍，他脸色便变了。</p><p>他登门索回鸳鸯剑。隔着帘子，三姐把每个字都听清了。她等了五年的那个人，肯跋山涉水来拿回一件东西，却不肯隔帘问她一句。</p><p>三姐以死明志。湘莲直到这时才知道自己失去了怎样一个人。路上他恍惚又见她来告别，睁眼只余一座破庙，一个道人坐着捉虱子。道人起身时，身后多了一双脚步，走得很慢，一次也没回头。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>take 还回定礼，同时留下空位。剑可以原样索回，等剑的年月不能。</p><pre><code>let mut 信物 = Some(&quot;鸳鸯剑&quot;);
+let 退还 = 信物.take().unwrap();
+梦.记(&quot;尤三姐&quot;, &quot;退还定礼，身亡&quot;);
+梦.记(&quot;柳湘莲&quot;, &quot;悔婚后遁入空门&quot;);
+format!(&quot;他登门索回{退还}。隔着帘子，三姐把每个字都听清了。她等了五年的那个人，肯跋山涉水来拿回一件东西，却不肯隔帘问她一句。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">尤三姐</button><span>退还定礼，身亡</span></div>
+<div><button type="button" class="thread">柳湘莲</button><span>悔婚后遁入空门</span></div>
+</div>
+</article>
+<article id="ch-67" data-volume="花签散尽" data-people="薛宝钗、林黛玉、薛蟠、王熙凤、兴儿">
+<header><span class="number">第六十七回</span><h2><span>土物一包乡梦远</span><span>童言几句后堂寒</span></h2><div class="place">蘅芜苑·荣国府</div></header>
+<div class="story"><p>薛蟠带回来许多南边的土物。宝钗听完柳湘莲的下落，替哥哥料理谢礼，又分派带回来的东西。人人都有，黛玉那一份还特意厚些。紫鹃开包袱，一样一样念给姑娘听，念着念着，自己停了。</p><p>泥人、小玩器，拿得起来，分得出去。偏是末一样家乡的气味，一开包袱便扑到黛玉脸上。她想起父亲在日，自己也嫌过这些满街都有的东西。</p><p>凤姐也在一件件清点。她把兴儿叫到跟前，问几间屋，几口人，几时办的喜事。兴儿每报一个数，她便点一点头。平儿站在身后，见她慢慢把一枚指甲上的胭脂刮净了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>切片 ..2 只借前两样土物。最后一样没装进这份清单，黛玉却最先收到了。</p><pre><code>let 无价 = [&quot;泥人&quot;, &quot;小玩器&quot;, &quot;家乡的气味&quot;];
+let 能分 = &amp;无价[..2];
+梦.记(&quot;金兰&quot;, &quot;宝钗分土物，黛玉念乡&quot;);
+梦.记(&quot;尤二姐&quot;, &quot;凤姐从兴儿口中问出外宅&quot;);
+format!(&quot;{}，拿得起来，分得出去。偏是末一样{}，一开包袱便扑到黛玉脸上。她想起父亲在日，自己也嫌过这些满街都有的东西。&quot;, 能分.join(&quot;、&quot;), 无价[2])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金兰</button><span>宝钗分土物，黛玉念乡</span></div>
+<div><button type="button" class="thread">尤二姐</button><span>凤姐从兴儿口中问出外宅</span></div>
+</div>
+</article>
+<article id="ch-68" data-volume="花签散尽" data-people="王熙凤、尤二姐、尤氏、贾蓉、张华">
+<header><span class="number">第六十八回</span><h2><span>素服登门亲认妹</span><span>宁堂拍案巧翻云</span></h2><div class="place">花枝巷·宁国府</div></header>
+<div class="story"><p>凤姐挑了贾琏出门的日子，素服素轿，亲自到花枝巷。二姐听说她来了，腿先软了。谁知来客一把拉住她的手，掉下泪来，句句都怪自己从前名声不好，害得妹妹在外头受委屈。</p><p>二姐只听见“接妹妹回家”。门外另有一班人领了“替张华告状”的差使，要把旧日婚约翻出来告到衙门里。两路人听的是同一张嘴。</p><p>到宁府，凤姐终于放声大哭，叫尤氏还她一个公道。贾蓉连连磕头，众人忙着拉劝。这一场哭足可以隔街听见。来时轿子里那位新认的妹妹，静悄悄进了园，连一只箱子该搁哪里也没敢问。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>同一个人派两件差使。数组的 map 保留了里外两条路，也留下了一位发话人。</p><pre><code>let 门里 = &quot;接妹妹回家&quot;;
+let 门外 = &quot;替张华告状&quot;;
+let 两路 = [门里, 门外].map(|事| (&quot;凤姐&quot;, 事));
+梦.记(&quot;尤二姐&quot;, &quot;随凤姐入府，旧聘张华兴讼&quot;);
+format!(&quot;二姐只听见“{}”。门外另有一班人领了“{}”的差使，要把旧日婚约翻出来告到衙门里。两路人听的是同一张嘴。&quot;, 两路[0].1, 两路[1].1)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">尤二姐</button><span>随凤姐入府，旧聘张华兴讼</span></div>
+</div>
+</article>
+<article id="ch-69" data-volume="花签散尽" data-people="尤二姐、王熙凤、贾琏、秋桐、平儿">
+<header><span class="number">第六十九回</span><h2><span>借来利口伤孤燕</span><span>剩得空房照冷金</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾琏回家，见两位奶奶和好，才在心里赞了一句凤姐贤良，转身又把新得的秋桐领进门来。凤姐正好卧病。秋桐在窗外骂，善姐送来的饭凉透了。二姐每日只盼平儿打门口经过。</p><p>平儿掩了门，端出一碗热汤。她替凤姐传过无数次话，独有这一回，从头到尾没有带来凤姐一个字。</p><p>误诊过后，二姐没能保住孩子。她梦见妹妹来，醒后再没等到一个能说话的人，当夜便走了。贾琏抱着她哭，要办丧事，竟凑不出眼前的费用。还是平儿悄悄拿了银子来。这回汤也不必送了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>命中平儿才返回 Some，filter_map 便只收下她悄悄送的这一碗。</p><pre><code>let 饭 = [(&quot;善姐&quot;, &quot;冷饭&quot;), (&quot;平儿&quot;, &quot;热汤&quot;)];
+let 偷送 = 饭.into_iter().filter_map(|(谁, 物)| (谁 == &quot;平儿&quot;).then_some(物)).collect::&lt;String&gt;();
+梦.记(&quot;平儿&quot;, &quot;暗中照料尤二姐&quot;);
+梦.记(&quot;尤二姐&quot;, &quot;失子后身亡&quot;);
+format!(&quot;平儿掩了门，端出一碗{偷送}。她替凤姐传过无数次话，独有这一回，从头到尾没有带来凤姐一个字。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">平儿</button><span>暗中照料尤二姐</span></div>
+<div><button type="button" class="thread">尤二姐</button><span>失子后身亡</span></div>
+</div>
+</article>
+<article id="ch-70" data-volume="花签散尽" data-people="林黛玉、史湘云、薛宝钗、贾宝玉、贾探春">
+<header><span class="number">第七十回</span><h2><span>桃花再结春风社</span><span>柳絮分飞各自词</span></h2><div class="place">潇湘馆·园中</div></header>
+<div class="story"><p>一张没署名的《桃花行》传到宝玉手里。别人哄他是宝琴作的，他只摇头，说从前没尝过离丧滋味的人写不出来。湘云说，正好海棠社搁了这么久，如今趁桃花开，再起一个社罢。</p><p>我翻到上次，还是“芦雪广联句，罚宝玉乞红梅”。如今社主换了黛玉。柳絮恰好飘到纸上，黛玉看出飘零，宝钗却看出了借风上天的本领。</p><p>窗外一声响，挂下一只断线的蝴蝶风筝。众人索性把自己的也放出去。探春的凤凰同别家的凤凰缠在一处，半天里又来了一个喜字。三根线一齐断了。举线轴的人还高高擎着手，像在挽留，又像在送行。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>查得旧社的末次记录，再把新诗添入原来的诗箧。社名改了，先前的诗还在。</p><pre><code>let 旧社 = 梦.查(&quot;诗社&quot;);
+梦.诗稿.extend([&quot;桃花行&quot;, &quot;唐多令&quot;]);
+梦.记(&quot;诗社&quot;, &quot;黛玉为社主，改称桃花社&quot;);
+梦.记(&quot;诗稿&quot;, &quot;桃花行与柳絮词&quot;);
+format!(&quot;我翻到上次，还是“{旧社}”。如今社主换了黛玉。柳絮恰好飘到纸上，黛玉看出飘零，宝钗却看出了借风上天的本领。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">诗社</button><span>黛玉为社主，改称桃花社</span></div>
+<div><button type="button" class="thread">诗稿</button><span>桃花行与柳絮词</span></div>
+</div>
+</article>
+<article id="ch-71" data-volume="秋窗灯影" data-people="贾母、王熙凤、邢夫人、尤氏、鸳鸯、司棋、潘又安">
+<header><span class="number">第七十一回</span><h2><span>满堂贺客添新隙</span><span>一径疏灯护故人</span></h2><div class="place">荣国府·园中</div></header>
+<div class="story"><p>贾母八十寿庆，府门前一连几日没歇轿。贺礼按品级分桌摆，女眷按亲疏分院坐。一位太妃要见姑娘们，贾母叫来的几个人里偏有个探春。谁都记得太妃赏了什么，没几个人留心哪扇门上少了值夜的人。</p><p>为两个婆子怠慢尤氏的事，一句话转了三道弯，到了邢夫人口中，便是当着众人的面，替下人求凤姐高抬贵手。凤姐陪着笑，转身到无人处哭了。</p><p>夜里鸳鸯绕山石过去，撞见司棋同表弟潘又安。司棋吓得腿软，鸳鸯也吓了一跳。白天那么多人争着把一句话传远，深夜这一句，鸳鸯轻轻压在舌头底下，带了回去。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>windows(2) 让相邻两人依次凑成一对。经四个人的嘴，话要转三道弯。</p><pre><code>let 传话 = [&quot;尤氏&quot;, &quot;周瑞家的&quot;, &quot;凤姐&quot;, &quot;邢夫人&quot;];
+let 经过 = 传话.windows(2).count();
+梦.记(&quot;王熙凤&quot;, &quot;贾母寿宴，当众受了婆婆的气&quot;);
+梦.记(&quot;司棋&quot;, &quot;私会潘又安，鸳鸯撞见&quot;);
+format!(&quot;为两个婆子怠慢尤氏的事，一句话转了{经过}道弯，到了邢夫人口中，便是当着众人的面，替下人求凤姐高抬贵手。凤姐陪着笑，转身到无人处哭了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">王熙凤</button><span>贾母寿宴，当众受了婆婆的气</span></div>
+<div><button type="button" class="thread">司棋</button><span>私会潘又安，鸳鸯撞见</span></div>
+</div>
+</article>
+<article id="ch-72" data-volume="秋窗灯影" data-people="贾琏、鸳鸯、王熙凤、平儿、彩霞、来旺">
+<header><span class="number">第七十二回</span><h2><span>典器暗求开旧锁</span><span>瞒人悄放绣床帘</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>鸳鸯来探病，司棋还在发抖。她坐下赌了个重誓，直到司棋肯抬起眼来看她。走出门来，贾琏也有桩不好开口的事求她。这个家里，从小丫头的身家到爷们的体面，都快要托付给同一个人了。</p><p>贾琏要借贾母箱底下的金银家伙，悄悄当些银子，拿去应付宫里来人，周转府中开销。说是几天就赎，只差一个肯替他开箱的人。</p><p>凤姐隔着帐子仍在做主，来旺家的要替不成器的儿子讨彩霞，她也应承下来。平儿收拾床铺，见了血迹，低声又劝她请大夫。凤姐把帐钩一摘，吩咐外头只说睡了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>物件全记在老太太一个人名下，join 却能连出一串用处。钥匙就这一把。</p><pre><code>let 名下 = &quot;贾母&quot;;
+let 用处 = [&quot;应付宫里来人&quot;, &quot;周转府中开销&quot;];
+梦.记(&quot;家计&quot;, &quot;贾琏求鸳鸯偷运金银器去典当&quot;);
+梦.记(&quot;王熙凤&quot;, &quot;瞒病支撑，应允来旺家求亲&quot;);
+format!(&quot;贾琏要借{名下}箱底下的金银家伙，悄悄当些银子，拿去{}。说是几天就赎，只差一个肯替他开箱的人。&quot;, 用处.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家计</button><span>贾琏求鸳鸯偷运金银器去典当</span></div>
+<div><button type="button" class="thread">王熙凤</button><span>瞒病支撑，应允来旺家求亲</span></div>
+</div>
+</article>
+<article id="ch-73" data-volume="秋窗灯影" data-people="傻大姐、邢夫人、贾迎春、司棋、探春">
+<header><span class="number">第七十三回</span><h2><span>石畔拾囊生后患</span><span>闺中失凤忍闲言</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>宝玉怕父亲查功课，灯下正赶着临字，园里又闹出夜间的乱子。上夜的婆子们叫贾母狠狠整治了一番。人人低着头走路，偏有个傻大姐，低着头便在山石后捡到一个绣得花团锦簇的小香囊。</p><p>她不懂上头的图样，迎面撞见邢夫人，还举起来给她猜。邢夫人一把将绣春囊拢进袖中，叫她再不许提。这件东西一收起来，满园子的人反倒谁也脱不了干系。</p><p>迎春房中另丢了一只金凤。奶妈偷拿去当了，她的儿媳反来逼姑娘说情。丫头们吵得掀了天，迎春就灯翻书，叫探春只管别理。她把一页纸翻过去，像把一扇太重的门推回去。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>用 take 收去绣囊，原处立即空了。物证已经离开，记录刚刚开始。</p><pre><code>let mut 拾物 = Some(&quot;绣春囊&quot;);
+let 袖中 = 拾物.take().unwrap();
+梦.记(&quot;绣春囊&quot;, &quot;傻大姐拾得，邢夫人收去&quot;);
+梦.记(&quot;迎春&quot;, &quot;攒珠累丝金凤被乳母拿去典当&quot;);
+format!(&quot;她不懂上头的图样，迎面撞见邢夫人，还举起来给她猜。邢夫人一把将{袖中}拢进袖中，叫她再不许提。这件东西一收起来，满园子的人反倒谁也脱不了干系。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">绣春囊</button><span>傻大姐拾得，邢夫人收去</span></div>
+<div><button type="button" class="thread">迎春</button><span>攒珠累丝金凤被乳母拿去典当</span></div>
+</div>
+</article>
+<article id="ch-74" data-volume="秋窗灯影" data-people="王熙凤、王善保家的、贾探春、晴雯、司棋、贾惜春、入画">
+<header><span class="number">第七十四回</span><h2><span>灯入群芳翻旧箧</span><span>掌掴刁奴响夜廊</span></h2><div class="place">大观园</div></header>
+<div class="story"><p>那香囊转到王夫人手里。凤姐跪着辩白，王善保家的趁机进言。夜深以后，园门从里面锁上，一队人提灯进来。晴雯挽起头发，双手提着箱底，哗啦一声，把平生所有倒在地上。</p><p>这一队灯挨着照过去，怡红院、潇湘馆、秋爽斋，独绕过了亲戚住的蘅芜苑。到了秋爽斋，探春早已开门等着。王善保家的伸手撩她衣襟，啪的一响，整条回廊都听见了。</p><p>搜到司棋的情书，偏又是王善保家的亲外孙女。惜春坚决要撵替哥哥收东西的入画。探春方才说，这样的人家须得从里头自相残害起来，才能一败涂地。天亮开锁，外头一个强盗也没进来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先跳过免搜的院子，再从余项中取院名。看这张清单，别忘了看它删去了谁。</p><pre><code>let 各处 = [(&quot;怡红院&quot;, &quot;倒箱&quot;), (&quot;潇湘馆&quot;, &quot;翻检&quot;), (&quot;蘅芜苑&quot;, &quot;亲戚，免搜&quot;), (&quot;秋爽斋&quot;, &quot;候门&quot;)];
+let 搜过 = 各处.iter().filter(|(_, 事)| !事.contains(&quot;免搜&quot;)).map(|(院, _)| *院).collect::&lt;Vec&lt;_&gt;&gt;();
+梦.记(&quot;大观园&quot;, &quot;夜间抄检&quot;);
+梦.记(&quot;司棋&quot;, &quot;箱中查出书信&quot;);
+梦.记(&quot;晴雯&quot;, &quot;倒箱迎检，被人进谗&quot;);
+format!(&quot;这一队灯挨着照过去，{}，独绕过了亲戚住的蘅芜苑。到了秋爽斋，探春早已开门等着。王善保家的伸手撩她衣襟，啪的一响，整条回廊都听见了。&quot;, 搜过.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>夜间抄检</span></div>
+<div><button type="button" class="thread">司棋</button><span>箱中查出书信</span></div>
+<div><button type="button" class="thread">晴雯</button><span>倒箱迎检，被人进谗</span></div>
+</div>
+</article>
+<article id="ch-75" data-volume="秋窗灯影" data-people="贾珍、贾母、贾赦、贾政、贾宝玉、贾兰">
+<header><span class="number">第七十五回</span><h2><span>墙下风来闻一叹</span><span>席间月满少双箸</span></h2><div class="place">宁国府·凸碧堂</div></header>
+<div class="story"><p>甄家被抄的消息传进来时，尤氏还听见有人在说，甄家的人带着东西从后门进来了。宁府那边，贾珍为寻热闹，招了一班子弟习射。中秋前夜，祠堂那边忽然传来一声长叹。拍门去看，锁好端端挂着。</p><p>中秋在凸碧堂设席。贾赦、贾政讲笑话，宝玉、贾兰作诗。贾赦讲了个做娘的心长偏了的故事，贾母听懂了，问，替我瞧瞧可也偏了？</p><p>宝玉和贾兰的诗都得了赏。贾政难得肯为儿子露一回笑，催着把好扇子拿来。扇子去取了许久，等捧到跟前，先前坐着的地方又空了几个。月亮沿着圆桌走，把空处一一照得雪亮。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>圆桌从第三个座位后分开。前一段略过听笑话的贾母，后一段留下作诗的晚辈。</p><pre><code>let 圆桌 = [&quot;贾母&quot;, &quot;贾赦&quot;, &quot;贾政&quot;, &quot;宝玉&quot;, &quot;贾兰&quot;];
+let 两边 = 圆桌.split_at(3);
+梦.记(&quot;家计&quot;, &quot;饭桌上，连细米也要分着吃&quot;);
+梦.记(&quot;甄家&quot;, &quot;遭抄没，来人寄物&quot;);
+format!(&quot;中秋在凸碧堂设席。{}讲笑话，{}作诗。贾赦讲了个做娘的心长偏了的故事，贾母听懂了，问，替我瞧瞧可也偏了？&quot;, 两边.0[1..].join(&quot;、&quot;), 两边.1.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家计</button><span>饭桌上，连细米也要分着吃</span></div>
+<div><button type="button" class="thread">甄家</button><span>遭抄没，来人寄物</span></div>
+</div>
+</article>
+<article id="ch-76" data-volume="秋窗灯影" data-people="林黛玉、史湘云、妙玉、贾母">
+<header><span class="number">第七十六回</span><h2><span>高处笛声随夜散</span><span>低回月色共诗寒</span></h2><div class="place">凸碧堂·凹晶馆</div></header>
+<div class="story"><p>贾母要听笛子，又嫌跟前吹太响，吩咐远远地吹起来。吹笛的人便往远处去，远到看不见了，笛声反而近了，一转一折，全在座上人的袖子里。老太太抬手擦了擦眼角，怪这曲子选得太凉。</p><p>黛玉同湘云溜到低处的凹晶馆。水面一动，湘云掷石，惊起白鹤，得了“寒塘渡鹤影”。黛玉仰头一望，接“冷月葬花魂”。一人五个字，连那轮月亮也给说冷了。</p><p>山石后竟有个人走出来，说再往下联，只怕太悲。是妙玉。她请两人去栊翠庵，铺开纸，把诗一直续到天将明。窗上第一点白透进来，湘云摸摸自己的手背，才发现茶早凉了，手却是热的。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>用 chars 取字，zip 上下相对。它只能数出几对，数不出哪一个字最冷。</p><pre><code>let 上联 = &quot;寒塘渡鹤影&quot;;
+let 下联 = &quot;冷月葬花魂&quot;;
+let 联句 = 上联.chars().zip(下联.chars()).count();
+梦.记(&quot;史湘云&quot;, &quot;凹晶馆与黛玉联诗&quot;);
+梦.记(&quot;诗社&quot;, &quot;湘黛联句，妙玉续完&quot;);
+format!(&quot;黛玉同湘云溜到低处的凹晶馆。水面一动，湘云掷石，惊起白鹤，得了“{上联}”。黛玉仰头一望，接“{下联}”。一人{联句}个字，连那轮月亮也给说冷了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">史湘云</button><span>凹晶馆与黛玉联诗</span></div>
+<div><button type="button" class="thread">诗社</button><span>湘黛联句，妙玉续完</span></div>
+</div>
+</article>
+<article id="ch-77" data-volume="秋窗灯影" data-people="晴雯、贾宝玉、王夫人、芳官、藕官、蕊官">
+<header><span class="number">第七十七回</span><h2><span>旧袄临分留薄暖</span><span>粗茶一碗话平生</span></h2><div class="place">怡红院·下房</div></header>
+<div class="story"><p>王夫人来怡红院点人。晴雯病得几天没好生吃饭，两个女人架着她的胳膊，连铺盖也没许好好收拾。芳官们也各有了去处。宝玉坐在床沿，外面每传一个名字，屋里便少一样声响。</p><p>他偷去看晴雯。她渴了半日，指着一把黑壶要水。他忙拿碗倒了些粗茶。我想起那年冬天记在雀金裘下的那行字，“晴雯补合，宝玉次日穿去”。那时她病着，尚能替他缝衣，如今却连碗也端不动。</p><p>她把旧袄换给他，留一件贴身的东西作念想。第二天传来死讯。有人说她临终叫了一夜娘。宝玉低头抚着袖子，想问后半夜有没有人答应她一声。袖口里还留着她下针时打的小小的结。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>壶从空处起，push_str 添进粗茶。石上还记着当年难补的裘，如今她缺的只是一碗水。</p><pre><code>let 旧事 = 梦.查(&quot;雀金裘&quot;);
+let mut 茶壶 = String::new();
+茶壶.push_str(&quot;粗茶&quot;);
+梦.记(&quot;晴雯&quot;, &quot;逐出病亡，留衣诀别&quot;);
+梦.记(&quot;戏班&quot;, &quot;芳官、藕官、蕊官出家&quot;);
+format!(&quot;他偷去看晴雯。她渴了半日，指着一把黑壶要水。他忙拿碗倒了些{茶壶}。我想起那年冬天记在雀金裘下的那行字，“{旧事}”。那时她病着，尚能替他缝衣，如今却连碗也端不动。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">晴雯</button><span>逐出病亡，留衣诀别</span></div>
+<div><button type="button" class="thread">戏班</button><span>芳官、藕官、蕊官出家</span></div>
+</div>
+</article>
+<article id="ch-78" data-volume="秋窗灯影" data-people="贾宝玉、晴雯、贾政、林黛玉">
+<header><span class="number">第七十八回</span><h2><span>案上奉题歌女将</span><span>花前私祭小丫鬟</span></h2><div class="place">荣国府·芙蓉花下</div></header>
+<div class="story"><p>小丫头见宝玉难过，现编了一句，晴雯是去做芙蓉花神了。他追问是哪里的芙蓉，丫头往池边一指。宝玉郑重地点点头。她原本只想快些脱身，不意自己这一指，给人间添了一位神。</p><p>白天写《姽婳词》，父亲命作，颂一位战死的女将。入夜写《芙蓉女儿诔》，自己要写，祭一个连籍贯都没人肯细说的丫鬟。白天的文章有许多先生看，晚上的只须她一个。</p><p>他把平日拌的嘴、补的衣、病里的委屈，一件一件念给花听。风吹动纸，长长的一篇终于念完。花影里有人笑说，好新奇的祭文。他猛地转过身来。我也以为是她回来了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一行解构，拆开两篇文章、两样缘故。作文章的手倒是同一双。</p><pre><code>let 两篇 = [(&quot;姽婳词&quot;, &quot;父亲命作&quot;), (&quot;芙蓉女儿诔&quot;, &quot;自己要写&quot;)];
+let [(公题, 奉命), (私题, 本心)] = 两篇;
+梦.记(&quot;晴雯&quot;, &quot;宝玉作芙蓉女儿诔&quot;);
+format!(&quot;白天写《{公题}》，{奉命}，颂一位战死的女将。入夜写《{私题}》，{本心}，祭一个连籍贯都没人肯细说的丫鬟。白天的文章有许多先生看，晚上的只须她一个。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">晴雯</button><span>宝玉作芙蓉女儿诔</span></div>
+</div>
+</article>
+<article id="ch-79" data-volume="秋窗灯影" data-people="林黛玉、贾宝玉、贾迎春、孙绍祖、薛蟠、夏金桂">
+<header><span class="number">第七十九回</span><h2><span>一字改来惊谶语</span><span>两家嫁娶闭重门</span></h2><div class="place">芙蓉花下·紫菱洲</div></header>
+<div class="story"><p>花后走出来的是黛玉。她爱那篇诔文，偏挑一联出来同他商量。起先说红绡帐该换茜纱窗，正合大家眼前的景。宝玉越改越近，忽然把纸上的两个人也换了。</p><p>“公子多情，女儿薄命”，改作“我多情，卿薄命”。方才还是别人的一生，转眼就剩了窗里窗外的你我。黛玉的脸色变了。</p><p>不久，迎春许给孙绍祖，搬出了园子。宝玉到紫菱洲转了几回，岸上芦花日白，棋盘上的燕泥却一天多似一天。薛蟠也娶了夏金桂。香菱听说新奶奶识字，欢欢喜喜等着添一个能讲诗的人。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>连做两次 replace，先换掉公子，再换掉女儿。旁人的故事改成了当面的话。</p><pre><code>let 旧句 = &quot;公子多情，女儿薄命&quot;;
+let 新句 = 旧句.replace(&quot;公子&quot;, &quot;我&quot;).replace(&quot;女儿&quot;, &quot;卿&quot;);
+梦.记(&quot;木石&quot;, &quot;共改芙蓉诔，黛玉变色&quot;);
+梦.记(&quot;迎春&quot;, &quot;许给孙绍祖，搬离紫菱洲&quot;);
+梦.记(&quot;英莲&quot;, &quot;薛蟠娶夏金桂，香菱欢喜迎新妇&quot;);
+format!(&quot;“{旧句}”，改作“{新句}”。方才还是别人的一生，转眼就剩了窗里窗外的你我。黛玉的脸色变了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">木石</button><span>共改芙蓉诔，黛玉变色</span></div>
+<div><button type="button" class="thread">迎春</button><span>许给孙绍祖，搬离紫菱洲</span></div>
+<div><button type="button" class="thread">英莲</button><span>薛蟠娶夏金桂，香菱欢喜迎新妇</span></div>
+</div>
+</article>
+<article id="ch-80" data-volume="秋窗灯影" data-people="香菱、夏金桂、薛宝钗、贾迎春、王夫人、贾宝玉">
+<header><span class="number">第八十回</span><h2><span>香字无端遭贬谪</span><span>娘家有路不容留</span></h2><div class="place">薛家·荣国府</div></header>
+<div class="story"><p>夏金桂问，菱角有什么香？香菱认真答，静夜里离得远些，那股清气才闻得出。新奶奶听完便叫她换名。她以为人家问的真是菱角，还拿自己好容易学来的诗心去答。</p><p>从香菱到秋菱，只消换一个字。薛家闹到要卖她，宝钗留下了她。她病里听人喊新名字，常要停一停，才想起来这也还是叫自己。</p><p>迎春回娘家，诉说孙绍祖怎样欺辱她，怎样把旧账算到她身上。她只求在园子里再住几日。来接的车却早早停到门前。昔日替她争一只金凤的人有好几个，如今要留她一个大活人，满屋子竟找不出一句管用的话。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>replacen 的第三个参数限定只换一次。“菱”字没有动，叫这名字的人却要重新答应。</p><pre><code>let 原名 = &quot;香菱&quot;;
+let 改名 = 原名.replacen('香', &quot;秋&quot;, 1);
+梦.记(&quot;英莲&quot;, &quot;金桂改名秋菱，宝钗留在身边&quot;);
+梦.记(&quot;迎春&quot;, &quot;归宁诉苦，仍被接走&quot;);
+format!(&quot;从{原名}到{改名}，只消换一个字。薛家闹到要卖她，宝钗留下了她。她病里听人喊新名字，常要停一停，才想起来这也还是叫自己。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">英莲</button><span>金桂改名秋菱，宝钗留在身边</span></div>
+<div><button type="button" class="thread">迎春</button><span>归宁诉苦，仍被接走</span></div>
+</div>
+</article>
+<article id="ch-81" data-volume="镜里人家" data-people="贾探春、李纹、李绮、邢岫烟、贾宝玉、贾代儒">
+<header><span class="number">第八十一回</span><h2><span>一竿钓起流年运</span><span>几页翻回旧学堂</span></h2><div class="place">蓼溆·家塾</div></header>
+<div class="story"><p>我以为园里散得差不多了。一日走过水边，听见几个姑娘说上来了，快，别动。宝玉躲在山石后，一块碎砖丢下去，水花溅得半人高。探春、李纹、李绮、岫烟四张脸一齐转过来，要他赔鱼。</p><p>他提议用钓鱼占运气。探春一挑便有。李纹连落了空，拿起钩子一瞧，歪了，敲敲正，第三回也有了。看来这运气，有时候还得拿小锤子修一修。</p><p>轮到宝玉，岸上传来一声二爷。贾政叫他收心念书，即日再进家塾。先生贾代儒翻着他从前的功课，叹气道，都荒废了。我暗暗庆幸，先生没让我交卷。我这些年记得最清楚的，全是他不考的。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>前两次提竿都是 None。position 从零数，得给找到的位置加一，才是姑娘们数的第几竿。</p><pre><code>let 李纹的竿 = [None, None, Some(&quot;小鲫鱼&quot;)];
+let 第几次 = 李纹的竿.iter().position(Option::is_some).unwrap() + 1;
+梦.记(&quot;家塾&quot;, &quot;贾政命宝玉重新入塾&quot;);
+format!(&quot;他提议用钓鱼占运气。探春一挑便有。李纹连落了空，拿起钩子一瞧，歪了，敲敲正，第{第几次}回也有了。看来这运气，有时候还得拿小锤子修一修。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家塾</button><span>贾政命宝玉重新入塾</span></div>
+</div>
+</article>
+<article id="ch-82" data-volume="镜里人家" data-people="贾代儒、贾宝玉、林黛玉、紫鹃">
+<header><span class="number">第八十二回</span><h2><span>堂前讲义寻章句</span><span>枕上惊魂问去留</span></h2><div class="place">家塾·潇湘馆</div></header>
+<div class="story"><p>贾代儒一字一句讲给宝玉听，叫他自己再讲一遍。好容易挨到散学，他跑去潇湘馆，说这一天长得像几辈子。黛玉笑他才出去这么一会儿。到夜间，她也过了长长的一天。</p><p>梦里，父亲竟还在世，新娶的太太要接她回去给人做填房，外祖母不肯留。她穿过一个又一个房间求救，末了，宝玉也说不出话，只恨不能把一颗心拿给她看。她扑上去拦，抓着的却是紫鹃的手。</p><p>紫鹃捧来痰盒，灯下一看，有血。黛玉仍怔怔地朝门外望。白天嫌他放学来得早，此刻一遍遍问天亮没有。原来所谓一天，是从一个人走掉的时辰，数到他可以再来的时辰。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先取梦里最后一个可求的人，再把前两场拒绝连起来。原来最不敢问的话留在末尾。</p><pre><code>let 梦里 = [&quot;父亲竟还在世，新娶的太太要接她回去给人做填房&quot;, &quot;外祖母不肯留&quot;, &quot;宝玉也说不出话&quot;];
+let 可求 = 梦里.last().unwrap();
+梦.记(&quot;林黛玉&quot;, &quot;梦见被接走，惊醒咯血&quot;);
+format!(&quot;梦里，{}。她穿过一个又一个房间求救，末了，{可求}，只恨不能把一颗心拿给她看。她扑上去拦，抓着的却是紫鹃的手。&quot;, 梦里[..2].join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>梦见被接走，惊醒咯血</span></div>
+</div>
+</article>
+<article id="ch-83" data-volume="镜里人家" data-people="贾元春、贾母、王熙凤、薛宝钗、夏金桂、香菱">
+<header><span class="number">第八十三回</span><h2><span>深宫有恙开重锁</span><span>小院无声咽苦言</span></h2><div class="place">宫门·薛家</div></header>
+<div class="story"><p>潇湘馆窗外有婆子骂街，黛玉听着字字像骂自己，一口气又噎了回去。园里正忙着请医，宫里忽来消息，元妃身子也不好。这两头病人，家里都想见一眼才放心，见一个只消走几步，见另一个须得等旨。</p><p>准进宫的亲眷共四人。贾母、邢夫人、王夫人，再添一个能前后照应的凤姐。见了面，能说的又只有几句请安的话。</p><p>薛家那边，金桂发作起来，连宝钗也捎上。宝钗原会说上百句贴心的话，能把黛玉劝得安安稳稳，如今在自己家，她只把母亲拉开，等那一阵声浪过去。香菱抬眼看看她，又把头低下。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>准入的名单先读到倒数第二个。用 last 单独叫出凤姐，便知道老太太出门最少不得谁。</p><pre><code>let 准入 = [&quot;贾母&quot;, &quot;邢夫人&quot;, &quot;王夫人&quot;, &quot;凤姐&quot;];
+let 同去 = 准入[..准入.len()-1].join(&quot;、&quot;);
+梦.记(&quot;贾元春&quot;, &quot;宫中染恙，准亲眷省视&quot;);
+format!(&quot;准进宫的亲眷共{}人。{同去}，再添一个能前后照应的{}。见了面，能说的又只有几句请安的话。&quot;, 准入.len(), 准入.last().unwrap())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾元春</button><span>宫中染恙，准亲眷省视</span></div>
+</div>
+</article>
+<article id="ch-84" data-volume="镜里人家" data-people="贾政、贾宝玉、王熙凤、巧姐、贾环">
+<header><span class="number">第八十四回</span><h2><span>灯下文章初议配</span><span>炉边药盏又添嫌</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾政试宝玉的文章，听清客你一声我一声夸奖，面上仍淡淡的，回房倒提起孩子年纪也该说亲了。纸上才写了寥寥几行，隔壁屋里已经有人议论，将来给他挑怎样一个人，才管得住他。</p><p>偏是巧姐这时发病。贾环好奇，弯腰去瞧炉上煎的什么，手一滑，巧姐的药连罐翻倒，火灭了一半。凤姐的火却直冒上来。</p><p>平儿赶快再煎一服，凤姐隔着人把赵姨娘也骂了进去。打翻一罐药的工夫，两家旧恨尽数翻新。贾环早跑得无影无踪。炉前剩平儿拿着扇子，俯下脸，细细寻灰里那一点红。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>药罐空了，孩子的名字却还有处可查。那是第四十二回刘姥姥给起的。</p><pre><code>let mut 药罐 = Some(&quot;巧姐的药&quot;);
+let 失手 = 药罐.take().unwrap();
+let 孩子 = 梦.查(&quot;巧姐&quot;);
+梦.记(&quot;巧姐&quot;, &quot;惊风病中，贾环打翻药罐&quot;);
+梦.记(&quot;贾宝玉&quot;, &quot;试过文章，长辈议婚&quot;);
+format!(&quot;偏是{孩子}这时发病。贾环好奇，弯腰去瞧炉上煎的什么，手一滑，{失手}连罐翻倒，火灭了一半。凤姐的火却直冒上来。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">巧姐</button><span>惊风病中，贾环打翻药罐</span></div>
+<div><button type="button" class="thread">贾宝玉</button><span>试过文章，长辈议婚</span></div>
+</div>
+</article>
+<article id="ch-85" data-volume="镜里人家" data-people="贾政、林黛玉、薛姨妈、薛蟠、薛宝钗">
+<header><span class="number">第八十五回</span><h2><span>贾门报喜添新戏</span><span>薛宅催归搅寿筵</span></h2><div class="place">荣国府·薛家</div></header>
+<div class="story"><p>贾政升了郎中，贺客络绎。又逢黛玉生日，老太太疼她，叫唱戏给她听。她含笑推让几次，仍旧叫丫头搀着到前头谢过。一屋子喜气，连送水的人走过台口，都学着鼓点轻轻抬脚。</p><p>门上先传贾家升了官，后传薛家出了人命。同是一句“回太太”，头一声能叫满院子听见，第二声得把嘴贴在薛姨妈耳朵上。</p><p>薛蟠在外头又打死了人。薛姨妈急忙带了宝琴赶回去，家门口两个衙役正在等。贾母派人去问，吩咐别叫孩子们扫兴，台上的戏照唱。我想起当年冯渊那案子，戏能从头唱一遍，人也能么？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两个 next 从同一道门里报出一喜一忧。消息不能挑拣，来了便得照次序听。</p><pre><code>let 传报 = [(&quot;贾家&quot;, &quot;升了官&quot;), (&quot;薛家&quot;, &quot;出了人命&quot;)];
+let mut 门上 = 传报.into_iter();
+let 好 = 门上.next().unwrap();
+let 坏 = 门上.next().unwrap();
+梦.记(&quot;贾政&quot;, &quot;升任郎中&quot;);
+梦.记(&quot;薛蟠&quot;, &quot;再涉人命，被拘&quot;);
+format!(&quot;门上先传{}{}，后传{}{}。同是一句“回太太”，头一声能叫满院子听见，第二声得把嘴贴在薛姨妈耳朵上。&quot;, 好.0, 好.1, 坏.0, 坏.1)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾政</button><span>升任郎中</span></div>
+<div><button type="button" class="thread">薛蟠</button><span>再涉人命，被拘</span></div>
+</div>
+</article>
+<article id="ch-86" data-volume="镜里人家" data-people="薛蟠、薛蝌、林黛玉、贾宝玉">
+<header><span class="number">第八十六回</span><h2><span>纸上推敲分死活</span><span>弦间指点识高低</span></h2><div class="place">县衙·潇湘馆</div></header>
+<div class="story"><p>薛家四处央人，银子一封封送出去。再升堂的时候，县官问得格外仔细，一碗东西是怎么端过来的，谁先动的手，那一下是有心还是无心。连证人说得和上回一样的地方，也要再问到不一样为止。</p><p>“有意打伤”成了“失手打伤”。字还占着一样大的地方，人命的分量却轻了。宝玉此刻也有一页纸看不明白，捧到黛玉跟前，问这是什么天书。</p><p>她教他认琴谱。眉毛似的一笔，弯钩似的一画，合起来只管左手怎么按，右手怎么弹。他想起家里墙上也挂着几张琴。黛玉说，难道挂着便算会了？他不作声，把两只手端端正正放在膝盖上。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>只换两个字就另有一份供词。原话和改过的话一起交给读者，堂上的人只看见后一份。</p><pre><code>let 旧供 = &quot;有意打伤&quot;;
+let 新供 = 旧供.replace(&quot;有意&quot;, &quot;失手&quot;);
+梦.记(&quot;薛蟠&quot;, &quot;县官受贿改供，案未了结&quot;);
+format!(&quot;“{旧供}”成了“{新供}”。字还占着一样大的地方，人命的分量却轻了。宝玉此刻也有一页纸看不明白，捧到黛玉跟前，问这是什么天书。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">薛蟠</button><span>县官受贿改供，案未了结</span></div>
+</div>
+</article>
+<article id="ch-87" data-volume="镜里人家" data-people="林黛玉、妙玉、贾惜春、贾宝玉、薛宝钗">
+<header><span class="number">第八十七回</span><h2><span>隔窗听尽秋声苦</span><span>闭目翻惊俗念长</span></h2><div class="place">潇湘馆·栊翠庵</div></header>
+<div class="story"><p>宝钗的信从园外来。黛玉读见旧日相聚的情形，仿佛蘅芜苑那盏灯还亮着，推门便能见到人。秋风在竹梢上来回走，她叫紫鹃拿琴。那边妙玉刚同惜春下过一盘棋，沿路和宝玉走来。</p><p>竹叶，琴弦，断弦。听到这里，妙玉变了神色，催宝玉快走。他只听得凄凉，她却像听见细细一根线，在不该断的地方断了。</p><p>庵门关上，晚课做完，妙玉闭目静坐。白天棋盘上一角死活，路上那句玩笑，连宝玉走在身旁时衣袖轻轻一擦的声音，一起涌进来。门外清清静静，门里却像站满了人。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>split_inclusive 把断处分在前一段里。所以听见了断弦，没听到随后的人声。</p><pre><code>let 余响 = [&quot;竹叶&quot;, &quot;琴弦&quot;, &quot;断弦&quot;, &quot;人声&quot;];
+let 听到 = 余响.split_inclusive(|声| *声 == &quot;断弦&quot;).next().unwrap();
+梦.记(&quot;妙玉&quot;, &quot;隔墙听琴，归庵心神不宁&quot;);
+format!(&quot;{}。听到这里，妙玉变了神色，催宝玉快走。他只听得凄凉，她却像听见细细一根线，在不该断的地方断了。&quot;, 听到.join(&quot;，&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">妙玉</button><span>隔墙听琴，归庵心神不宁</span></div>
+</div>
+</article>
+<article id="ch-88" data-volume="镜里人家" data-people="贾宝玉、贾兰、贾母、李纨、贾珍、鲍二">
+<header><span class="number">第八十八回</span><h2><span>隔代夸孙传妙对</span><span>当庭责仆起私言</span></h2><div class="place">荣国府·宁国府</div></header>
+<div class="story"><p>宝玉从学里回来，说起先生今日怎么夸贾兰，连他对的对子也一字不落学给贾母听。老太太果然听得眉开眼笑。贾兰来请安，她又转述一遍。孩子抿着嘴，站到母亲身边，低头去看自己的鞋尖。</p><p>东府另有一番训诲。下人们争闹，贾珍叫把鲍二和何三拉出去，合起来一百鞭，两人一并撵走。</p><p>受罚的人闭了嘴，背后的话倒更多了。有人提起，昔日替主子干那些见不得人的勾当，不正少不了鲍二么？这话没人往上报。入夜两府静下来，只有李纨那里，灯下还在听儿子把新对的句子念一遍。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>map 取每个人挨的鞭数，sum 算出总数。至于服不服气，家法的账上没有这一栏。</p><pre><code>let 受罚 = [(&quot;鲍二&quot;, 50), (&quot;何三&quot;, 50)];
+let 鞭数: i32 = 受罚.iter().map(|(_, 数)| 数).sum();
+梦.记(&quot;贾兰&quot;, &quot;家塾对句得夸&quot;);
+梦.记(&quot;家法&quot;, &quot;贾珍责打鲍二、何三&quot;);
+format!(&quot;东府另有一番训诲。下人们争闹，贾珍叫把{}和{}拉出去，合起来{鞭数}鞭，两人一并撵走。&quot;, 受罚[0].0, 受罚[1].0)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾兰</button><span>家塾对句得夸</span></div>
+<div><button type="button" class="thread">家法</button><span>贾珍责打鲍二、何三</span></div>
+</div>
+</article>
+<article id="ch-89" data-volume="镜里人家" data-people="贾宝玉、晴雯、贾代儒、林黛玉、紫鹃">
+<header><span class="number">第八十九回</span><h2><span>补处寻针人已杳</span><span>传言入耳饭难吞</span></h2><div class="place">家塾·潇湘馆</div></header>
+<div class="story"><p>北风吹得学堂的窗纸响，焙茗送衣裳来。包袱一打开，别的学生都伸长脖子看。宝玉忙说不冷，快收起来。贾代儒以为他懂得爱惜东西，心里还夸这孩子如今知道俭省了。</p><p>青、金、碧。原来是晴雯补过的雀金裘。那时他对着灯怎么也找不着那一小块，如今手一伸，竟一下就摸着了。他回去填了一阕词，给一个已经不必再赶着补衣裳的人。</p><p>黛玉听见宝玉定亲的风声，悄悄打定了主意，送到跟前的饭食一样样撤下去。紫鹃试探了好几日，才摸到这场病的根。闲话只须跑一趟，辟清它的人却得在两院之间来回跑。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>as_deref 把当年留下的衣裳借作一段文字。取前三个字，便能认出第五十二回的颜色。</p><pre><code>let 裘 = 梦.雀金裘.as_deref().expect(&quot;当年晴雯打起精神补的&quot;);
+let 纹样 = 裘.chars().take(3).map(|色| 色.to_string()).collect::&lt;Vec&lt;_&gt;&gt;();
+梦.记(&quot;雀金裘&quot;, &quot;重见旧衣，宝玉填词悼晴雯&quot;);
+梦.记(&quot;林黛玉&quot;, &quot;误听订亲消息，病中绝粒&quot;);
+format!(&quot;{}。原来是晴雯补过的雀金裘。那时他对着灯怎么也找不着那一小块，如今手一伸，竟一下就摸着了。他回去填了一阕词，给一个已经不必再赶着补衣裳的人。&quot;, 纹样.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">雀金裘</button><span>重见旧衣，宝玉填词悼晴雯</span></div>
+<div><button type="button" class="thread">林黛玉</button><span>误听订亲消息，病中绝粒</span></div>
+</div>
+</article>
+<article id="ch-90" data-volume="镜里人家" data-people="邢岫烟、王熙凤、薛蝌、宝蟾、夏金桂">
+<header><span class="number">第九十回</span><h2><span>旧袄失来惊冷眼</span><span>鲜果送到费疑心</span></h2><div class="place">大观园·薛家</div></header>
+<div class="story"><p>黛玉的误会渐解，肯喝粥了。岫烟屋里偏少了一件旧红袄。丫头出去问一声，引得管花果的婆子追到门上骂。凤姐路过，厉声喝住。岫烟赶紧出来说没什么，那袄子已经旧了。</p><p>凤姐走了，她才独自哭起来。少了二样东西，能照样赔给她的，只有那件红袄。薛蝌听说未婚妻的境况，在家里坐着发闷。</p><p>宝蟾笑吟吟端进四碟果子，说大奶奶感谢他替哥哥奔走，还要亲自来道乏。等人出了门，薛蝌越想越觉得不妥。桌上四个碟子端端正正，门外扑哧一声笑，倒把他吓得站起来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两件失物拆开来，能赔的一件留下名字，难赔的那件用下划线略去。岫烟正为它而哭。</p><pre><code>let 丢的 = [&quot;红袄&quot;, &quot;体面&quot;];
+let [能赔, _] = 丢的;
+梦.记(&quot;邢岫烟&quot;, &quot;失绵衣，受婆子怠慢&quot;);
+梦.记(&quot;薛蝌&quot;, &quot;宝蟾送果，起疑避嫌&quot;);
+format!(&quot;凤姐走了，她才独自哭起来。少了{}样东西，能照样赔给她的，只有那件{能赔}。薛蝌听说未婚妻的境况，在家里坐着发闷。&quot;, 丢的.len())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">邢岫烟</button><span>失绵衣，受婆子怠慢</span></div>
+<div><button type="button" class="thread">薛蝌</button><span>宝蟾送果，起疑避嫌</span></div>
+</div>
+</article>
+<article id="ch-91" data-volume="一根空绳" data-people="薛蝌、宝蟾、夏金桂、林黛玉、贾宝玉">
+<header><span class="number">第九十一回</span><h2><span>灯暗偏来多事影</span><span>水深只许一瓢心</span></h2><div class="place">薛家·潇湘馆</div></header>
+<div class="story"><p>薛蝌原以为关门便可避嫌，哪知连房里的灯也有人来做手脚。宝蟾和金桂今日一个说谎，明日一个设局。他天天替薛蟠的案子奔走，回来还得时时防着，莫把自己也送进一桩说不清的案子里。</p><p>黛玉也摆了一道难题。两个人都好，你怎么办？宝玉说，弱水纵有三千，也只取一瓢。她偏追问，瓢若漂走了呢？</p><p>宝玉拣了好些禅门的话来答。黛玉提醒他，头一件可是不许说谎。他笑，她也笑。谁也没问，倘若水在这里，瓢也在这里，偏有第三只手，端起来递给了别的人呢？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>从三千里取一，take(1) 便够了。黛玉再追问时，连这一瓢能不能留住也成了问题。</p><pre><code>let 弱水 = 1..=3_000;
+let 一瓢 = 弱水.take(1).count();
+梦.记(&quot;木石&quot;, &quot;黛玉问禅，宝玉答一瓢&quot;);
+format!(&quot;黛玉也摆了一道难题。两个人都好，你怎么办？宝玉说，弱水纵有三千，也只取{一瓢}瓢。她偏追问，瓢若漂走了呢？&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">木石</button><span>黛玉问禅，宝玉答一瓢</span></div>
+</div>
+</article>
+<article id="ch-92" data-volume="一根空绳" data-people="巧姐、贾宝玉、贾政、冯紫英">
+<header><span class="number">第九十二回</span><h2><span>稚女听书思古事</span><span>老翁观宝叹浮生</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>巧姐来给贾母请安，缠着二叔讲故事。宝玉给她说《列女传》，小人儿正襟危坐，听到有女孩子替家里担事，便要知道她有多大，家里还有些什么人。书里没写的，二叔一时也答不上来。</p><p>冯紫英给贾政看一粒母珠。放进黑漆盘里，散珠一颗颗滚来，簇拥着它。再去摸盘边，一颗小的也没剩下。</p><p>在场的都称奇，贾政却感叹东西也各有聚散。我想起正房里那位银发老人。每天早上，门帘掀了又落，从重孙女到白胡子儿子，各处的小珠子，不也这样滚到她跟前来么？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>append 把散珠全移到母珠身边，原来的盘边空了。第一百十回还要想起这一幕。</p><pre><code>let mut 散珠 = vec![&quot;小珠&quot;; 6];
+let mut 母珠 = vec![&quot;母珠&quot;];
+母珠.append(&amp;mut 散珠);
+梦.记(&quot;巧姐&quot;, &quot;听宝玉讲列女传&quot;);
+梦.记(&quot;母珠&quot;, &quot;冯紫英示宝，贾政感叹聚散&quot;);
+format!(&quot;冯紫英给贾政看一粒母珠。放进黑漆盘里，散珠一颗颗滚来，簇拥着它。再去摸盘边，{余}。&quot;, 余 = if 散珠.is_empty() { &quot;一颗小的也没剩下&quot; } else { &quot;还有几粒&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">巧姐</button><span>听宝玉讲列女传</span></div>
+<div><button type="button" class="thread">母珠</button><span>冯紫英示宝，贾政感叹聚散</span></div>
+</div>
+</article>
+<article id="ch-93" data-volume="一根空绳" data-people="包勇、贾政、贾芹、甄宝玉">
+<header><span class="number">第九十三回</span><h2><span>甄门旧仆投新院</span><span>贾府高墙贴丑闻</span></h2><div class="place">荣国府·水月庵</div></header>
+<div class="story"><p>甄家送来一个包勇，肩背宽厚，嗓门也响。贾政留他，问起他家那位宝玉。说是从前也糊涂过一阵，后来竟知道用功了。听见这件事，贾政的脸上现出一丝对自己儿子的指望。</p><p>甄家的上一笔是“遭抄没，来人寄物”。今日轮到贾家的门口贴出一张白纸，“贾芹在水月庵生事”。门上人使劲揭，纸粘得紧，只好一边洗，一边抄给老爷看。</p><p>当年把这些小尼姑小道士安顿去庵里，原是件体面差事，贾芹靠它养家。如今叫他来问，他只想先弄明白是谁贴的。门上洗下来的纸屑一团团滚进沟里，字迹已经过了整条街。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>同一页上读甄家旧闻，写贾家新事。上一回还是别人家传来的消息，这回轮到自家门口。</p><pre><code>let 旧闻 = 梦.查(&quot;甄家&quot;);
+let 帖子 = &quot;贾芹在水月庵生事&quot;;
+梦.记(&quot;甄家&quot;, &quot;旧仆包勇投奔贾府&quot;);
+梦.记(&quot;水月庵&quot;, &quot;贾芹丑事被揭帖&quot;);
+format!(&quot;甄家的上一笔是“{旧闻}”。今日轮到贾家的门口贴出一张白纸，“{帖子}”。门上人使劲揭，纸粘得紧，只好一边洗，一边抄给老爷看。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">甄家</button><span>旧仆包勇投奔贾府</span></div>
+<div><button type="button" class="thread">水月庵</button><span>贾芹丑事被揭帖</span></div>
+</div>
+</article>
+<article id="ch-94" data-volume="一根空绳" data-people="贾宝玉、贾母、贾赦、贾政、袭人、晴雯">
+<header><span class="number">第九十四回</span><h2><span>寒月海棠开故院</span><span>空绳宝玉失灵根</span></h2><div class="place">怡红院</div></header>
+<div class="story"><p>枯过的海棠忽在寒天开花。贾赦要砍，贾母说且慢，好端端一桩喜事，索性摆席赏花。宝玉看着看着便想，晴雯去的那年这树枯了，如今它活过来，怎么不把她也一同捎回来呢？</p><p>花宴散了。换衣时，袭人的手往领下一探，只摸到一根空绳。她不信，又拿两根手指顺着绳子，慢慢捋了一遍。</p><p>他们翻床褥，拆衣襟，连地缝也拿灯照。我听见好多脚步从很远的地方跑过。诸位，原谅我从此有几回，只能凭后来听来的话往石上刻。那一晚以后，我再也贴不着他的心跳了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>玉没有实现 Copy 或 Clone。take 一取，项上就空了。移到尘外的仍是开篇那一块。</p><pre><code>let 颈上 = 梦.项上.take().expect(&quot;自青埂峰携来的真玉&quot;);
+梦.尘外 = Some(颈上);
+梦.记(&quot;通灵玉&quot;, &quot;海棠花下失落，去向不明&quot;);
+梦.记(&quot;贾宝玉&quot;, &quot;失玉后神思恍惚&quot;);
+let 余下 = 梦.项上.as_ref().map_or(&quot;一根空绳&quot;, |_| &quot;一块玉&quot;);
+format!(&quot;花宴散了。换衣时，袭人的手往领下一探，只摸到{余下}。她不信，又拿两根手指顺着绳子，慢慢捋了一遍。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">通灵玉</button><span>海棠花下失落，去向不明</span></div>
+<div><button type="button" class="thread">贾宝玉</button><span>失玉后神思恍惚</span></div>
+</div>
+</article>
+<article id="ch-95" data-volume="一根空绳" data-people="贾元春、贾母、王夫人、贾宝玉、王熙凤">
+<header><span class="number">第九十五回</span><h2><span>讹传一语成真讣</span><span>悬赏千金换假身</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>先传宫里一位娘娘没了，又说听错了姓，家里人把才换下来的鲜亮衣裳重新穿上。过不多时，元妃的凶信当真到了。那年省亲时催她回去的内侍，倘肯晚报一刻钟，母女两个还可再说几句。</p><p>另一道消息说，玉找着了。送来一看，照式样仿刻，字倒一个不差。到底找着没有？没有。</p><p>宝玉痴痴坐着，谁来都点头。大家围着他商议怎么找我，议着议着，话就拐到了他的婚事。起先我还指望他会摇一摇头。后来才知道，连他点头时，屋里人也未必在问他。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>仿品只有一段描述，填不进存放顽石的位置。is_some() 问的是真玉回来了没有。</p><pre><code>let 赝品 = &quot;照式样仿刻&quot;;
+let 真玉在家 = 梦.项上.is_some();
+梦.记(&quot;贾元春&quot;, &quot;薨逝，再无省亲之日&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;悬赏所得为赝品，真玉仍失&quot;);
+format!(&quot;另一道消息说，玉找着了。送来一看，{赝品}，字倒一个不差。到底找着没有？{}。&quot;, if 真玉在家 { &quot;找着了&quot; } else { &quot;没有&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾元春</button><span>薨逝，再无省亲之日</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>悬赏所得为赝品，真玉仍失</span></div>
+</div>
+</article>
+<article id="ch-96" data-volume="一根空绳" data-people="王熙凤、贾母、贾宝玉、林黛玉、薛宝钗、傻大姐">
+<header><span class="number">第九十六回</span><h2><span>红绸暗换新娘姓</span><span>石畔偏逢报信人</span></h2><div class="place">荣国府·园中</div></header>
+<div class="story"><p>家里要替宝玉冲喜，选定宝钗。袭人哭着说出一件全家其实早就知道的事。他心里只有林姑娘。凤姐沉吟一会儿，想出了掉包的法子。路怎么走，帘子由谁打，连要借黛玉的丫头雪雁露个脸，都想到了。</p><p>写在纸上的是薛宝钗，说给新郎的是林黛玉。偏偏有个傻大姐，在山石旁哭着把写在纸上的那一个，说给了没写在纸上的那一个。</p><p>黛玉自己走到宝玉跟前。见了面，两个人都笑。她问，你为什么病了？他说，为林姑娘病了。紫鹃后来想起，那天姑娘一路走得飞快，连她都追不上。回去时，几步远的路却再也走不完。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两个人名都是同一种字符串。编译器辨得出类型相同，辨不出有人故意说错了名字。</p><pre><code>let 婚书 = &quot;薛宝钗&quot;;
+let 说给新郎 = &quot;林黛玉&quot;;
+let 没嘱咐到 = &quot;傻大姐&quot;;
+梦.记(&quot;金玉&quot;, &quot;瞒宝玉定婚，傻大姐泄密&quot;);
+梦.记(&quot;木石&quot;, &quot;两人相见，只剩傻笑&quot;);
+format!(&quot;写在纸上的是{婚书}，说给新郎的是{说给新郎}。偏偏有个{没嘱咐到}，在山石旁哭着把写在纸上的那一个，说给了没写在纸上的那一个。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金玉</button><span>瞒宝玉定婚，傻大姐泄密</span></div>
+<div><button type="button" class="thread">木石</button><span>两人相见，只剩傻笑</span></div>
+</div>
+</article>
+<article id="ch-97" data-volume="一根空绳" data-people="林黛玉、紫鹃、雪雁、薛宝钗、贾宝玉">
+<header><span class="number">第九十七回</span><h2><span>两方旧帕随诗烬</span><span>一顶红巾替泪垂</span></h2><div class="place">潇湘馆·喜堂</div></header>
+<div class="story"><p>黛玉忽然有了些力气，要紫鹃把匣子拿来。翻出诗本，又找出两方旧帕。她对着灯认了许久，像有一个地方记不真切。末了叫雪雁笼上火盆。紫鹃怕她坐不住，两只手都拿来扶着她。</p><p>正因为两只手都扶着她，便没有第三只手去抢。两方帕子先着，纸页随即卷起来。最早记下的《葬花吟》，这回从最后一个字，往第一个字烧了回去。</p><p>那边雪雁已叫去搀新娘。宝玉看见她，欢欢喜喜地放了心。等喜帕揭开，坐在对面的却是宝钗。她穿了满身的大红，静静地让他看。满屋子的人都知道这一刻迟早要来，偏留下她一个人等着挨这一眼。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>旧帕用 take 取尽，诗稿用 mem::take 整卷移出。回末局部值被释放，匣子和诗箧都空了。</p><pre><code>let 帕 = 梦.旧帕.take().expect(&quot;晴雯那一夜送来的两方旧帕&quot;);
+let 稿 = std::mem::take(&amp;mut 梦.诗稿);
+let 最早 = 稿.first().unwrap();
+梦.记(&quot;旧帕&quot;, &quot;投入火中，再无回信&quot;);
+梦.记(&quot;诗稿&quot;, &quot;黛玉焚稿，诗箧已空&quot;);
+梦.记(&quot;金玉&quot;, &quot;宝钗出阁，宝玉揭巾&quot;);
+format!(&quot;正因为两只手都扶着她，便没有第三只手去抢。{}方帕子先着，纸页随即卷起来。最早记下的《{最早}》，这回从最后一个字，往第一个字烧了回去。&quot;, 帕.len())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">旧帕</button><span>投入火中，再无回信</span></div>
+<div><button type="button" class="thread">诗稿</button><span>黛玉焚稿，诗箧已空</span></div>
+<div><button type="button" class="thread">金玉</button><span>宝钗出阁，宝玉揭巾</span></div>
+</div>
+</article>
+<article id="ch-98" data-volume="一根空绳" data-people="林黛玉、贾宝玉、紫鹃、贾探春、李纨、薛宝钗">
+<header><span class="number">第九十八回</span><h2><span>半句临终风截断</span><span>隔房喜乐夜吹来</span></h2><div class="place">潇湘馆·新房</div></header>
+<div class="story"><p>把这一夜倒回去一点。正是那头行礼的时辰，潇湘馆来了探春、李纨。黛玉还记得嘱咐紫鹃，回南边去。紫鹃俯下身，把耳朵挨到枕头边上，等她说完余下的话。</p><p>“宝玉，宝玉，你好……”紫鹃等了一会儿，又等了一会儿。窗外竹枝刮了一下窗纸。这一页在我手里放了许多年，我也没有替她添上末一个字。</p><p>后来是宝钗把死讯告诉宝玉的。他去灵前哭，问那日她还说了些什么。紫鹃没有答他。我的头一本账，原是替一株草记下多少眼泪可以还清。到这一天才发觉，记账的地方，也有水从上面落下来。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>Option&lt;char&gt; 可以只留一个空位。None 没有藏着某个可供猜测的字，纸上只落下省略号。</p><pre><code>let 遗言 = &quot;宝玉，宝玉，你好&quot;;
+let 下一个字: Option&lt;char&gt; = None;
+梦.记(&quot;林黛玉&quot;, &quot;泪尽而逝&quot;);
+梦.记(&quot;木石&quot;, &quot;一句未竟，绛珠泪尽&quot;);
+format!(&quot;“{遗言}{}”紫鹃等了一会儿，又等了一会儿。窗外竹枝刮了一下窗纸。这一页在我手里放了许多年，我也没有替她添上末一个字。&quot;, 下一个字.map_or_else(|| &quot;……&quot;.to_owned(), |字| 字.to_string()))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>泪尽而逝</span></div>
+<div><button type="button" class="thread">木石</button><span>一句未竟，绛珠泪尽</span></div>
+</div>
+</article>
+<article id="ch-99" data-volume="一根空绳" data-people="贾政、李十儿、薛蟠">
+<header><span class="number">第九十九回</span><h2><span>新官立例门先破</span><span>旧案传来报未齐</span></h2><div class="place">江西任所</div></header>
+<div class="story"><p>贾政到江西任上，先把不许收礼的话说明白。管事的李十儿满口应承。从此老爷出门缺轿夫，吃饭误时辰，连封家信也寄不动。及至老爷叹口气，说日常小事实在不必来问，诸事立刻周全起来。</p><p>只删了“事事回明”四个字，留下的“不得受礼”就成了写给老爷一个人看的。上头有风声，反是他最后一个知道。</p><p>一日他在邸报上看见薛蟠案，想起自己也曾托过人，忙找下文。偏下一本登了别的事。李十儿催他升堂，他没听见。贾府的人读了这么多年书，这一回才领教半页没印出来的字有多重。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>pop 只撤掉末一条。头一条字字在案，已经没人照着办了。</p><pre><code>let mut 门规 = vec![&quot;不得受礼&quot;, &quot;事事回明&quot;];
+let 免了 = 门规.pop().unwrap();
+梦.记(&quot;贾政&quot;, &quot;外任粮道，纵容李十儿蒙蔽&quot;);
+梦.记(&quot;薛蟠&quot;, &quot;案情载入邸报，牵动贾政&quot;);
+format!(&quot;只删了“{免了}”四个字，留下的“{}”就成了写给老爷一个人看的。上头有风声，反是他最后一个知道。&quot;, 门规[0])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾政</button><span>外任粮道，纵容李十儿蒙蔽</span></div>
+<div><button type="button" class="thread">薛蟠</button><span>案情载入邸报，牵动贾政</span></div>
+</div>
+</article>
+<article id="ch-100" data-volume="一根空绳" data-people="香菱、夏金桂、薛蝌、贾探春、贾宝玉">
+<header><span class="number">第一百回</span><h2><span>灯前撞破无心事</span><span>江上遥牵断线筝</span></h2><div class="place">薛家·荣国府</div></header>
+<div class="story"><p>香菱无意走来，撞破金桂纠缠薛蝌的局面。她既没声张，也没拿这件事去换一点好处。金桂偏从这份沉默里听出几百句将来要说的坏话，从此恨她更深。</p><p>贾政从任上替探春议定一门亲事，男家在很远的地方。我翻回生日那一夜，“探春杏花”。人人记得签上许她贵婿，却忘了替她问一句，上轿以后，要走多少日才能下轿？</p><p>探春来看宝玉。他问黛玉临终时远处那阵乐声，可是天上来接她的？探春说，倒真不像人间的鼓乐。他才肯信林妹妹是成仙去了，转耳听见三妹妹也要远嫁，又哭倒在炕上。宝钗问，要大家守着你一辈子么？他摇摇头，我只嫌散得太早了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>把第六十三回的签谱用逗号分开，依名字找回探春那一签。杏花留在那一夜，人已经要走。</p><pre><code>let 远行 = 梦.查(&quot;花签&quot;).split('，').find(|签| 签.starts_with(&quot;探春&quot;)).unwrap();
+梦.记(&quot;贾探春&quot;, &quot;议定远嫁，辞别亲人&quot;);
+梦.记(&quot;英莲&quot;, &quot;撞破金桂心事，深遭嫉恨&quot;);
+format!(&quot;贾政从任上替探春议定一门亲事，男家在很远的地方。我翻回生日那一夜，“{远行}”。人人记得签上许她贵婿，却忘了替她问一句，上轿以后，要走多少日才能下轿？&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾探春</button><span>议定远嫁，辞别亲人</span></div>
+<div><button type="button" class="thread">英莲</button><span>撞破金桂心事，深遭嫉恨</span></div>
+</div>
+</article>
+<article id="ch-101" data-volume="门上封条" data-people="王熙凤、秦可卿、平儿、薛宝钗">
+<header><span class="number">第一百零一回</span><h2><span>园月迷离逢旧影</span><span>神签明白说还乡</span></h2><div class="place">大观园·散花寺</div></header>
+<div class="story"><p>凤姐夜过园子，风吹得树枝纷纷往后指。她听见有人叫婶子，回过头，那张脸又像当年在宁府隔着帐子同她说话的人。及至平儿她们赶上来，路旁只一片月光，白得叫人不敢踩。</p><p>散花寺求来一签，写着“衣锦还乡”。旁人忙着贺喜，都替她把“衣锦”两字说足了。宝钗把签交还，眼睛却在“还乡”上停了一停。</p><p>平儿把签纸折好，收进匣子。凤姐想了想又叫拿出来，展开看了一遍。她从小离开金陵，学会了安排大大小小几百口人的起居。真要收拾起回家的行李来，竟得先问人，哪一条路近。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>同一支签，take 读前两个字，skip 略过前两个字。报喜的人和宝钗各读了一半。</p><pre><code>let 四字 = &quot;衣锦还乡&quot;;
+let 前半: String = 四字.chars().take(2).collect();
+let 后半: String = 四字.chars().skip(2).collect();
+梦.记(&quot;王熙凤&quot;, &quot;散花寺求得衣锦还乡签&quot;);
+梦.记(&quot;散花寺&quot;, 四字);
+format!(&quot;散花寺求来一签，写着“{四字}”。旁人忙着贺喜，都替她把“{前半}”两字说足了。宝钗把签交还，眼睛却在“{后半}”上停了一停。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">王熙凤</button><span>散花寺求得衣锦还乡签</span></div>
+<div><button type="button" class="thread">散花寺</button><span>衣锦还乡</span></div>
+</div>
+</article>
+<article id="ch-102" data-volume="门上封条" data-people="尤氏、贾赦、贾政">
+<header><span class="number">第一百零二回</span><h2><span>病从东府连床起</span><span>符向西园遍地飞</span></h2><div class="place">宁国府·大观园</div></header>
+<div class="story"><p>尤氏往园里走了一趟，回来便病倒。一个还没好，另一个又起不来。请医的说风寒，烧香的说碰见了东西。夜里看园的人听见一声猫叫，也要留到第二天添油加醋学给人听。</p><p>我翻一翻账。上次这里是“夜间抄检”。今日省亲正殿上排满了神将，旗子一路打过去，连潇湘馆那几竿竹子，也叫人当作藏妖的地方指给法师瞧。</p><p>锣鼓齐鸣，满院子都是看热闹的人。自从元春不在了，这座殿还没有这样齐整过。法事做完，众人跟着旗幡退出去，风从没糊好的窗眼里进来，轻轻吹了声哨。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>两个名字隔着几十回。“大观园”查到抄检，“竹院”仍保留元妃为它改过的名字。</p><pre><code>let 故地 = 梦.查(&quot;大观园&quot;);
+let 上次 = 梦.查(&quot;竹院&quot;);
+梦.记(&quot;大观园&quot;, &quot;省亲殿设坛驱邪，园门冷落&quot;);
+format!(&quot;我翻一翻账。上次这里是“{故地}”。今日省亲正殿上排满了神将，旗子一路打过去，连{上次}那几竿竹子，也叫人当作藏妖的地方指给法师瞧。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">大观园</button><span>省亲殿设坛驱邪，园门冷落</span></div>
+</div>
+</article>
+<article id="ch-103" data-volume="门上封条" data-people="夏金桂、香菱、薛宝钗、贾雨村、甄士隐">
+<header><span class="number">第一百零三回</span><h2><span>错碗终教谋者误</span><span>隔溪不识故人心</span></h2><div class="place">薛家·渡口</div></header>
+<div class="story"><p>前些日子恨不得撵走香菱的金桂，忽然待她十分周到。这一日，薛家传出哭声，死的竟是金桂。金家来人揪住香菱要她偿命，宝钗拦在前面，先请把在场的人都叫来，按着先后说。</p><p>一只碗错了地方。想害的是香菱，害了的却是金桂。口供重新合在一处，再没有人能把罪名按在香菱头上。</p><p>这时贾雨村在一座荒庙里，遇见个面貌依稀相识的道人。问来问去，句句像答他，又句句摸不着头脑。若他把姑苏那个走失的小姑娘提一提，眼前这位父亲，兴许肯同他说些他听得懂的话。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>把原先要害的人和最后遇害的人分开。条件落空时，then_some 也就没有留下指认。</p><pre><code>let 本意 = &quot;香菱&quot;;
+let 结果 = &quot;金桂&quot;;
+let 指认 = (本意 == 结果).then_some(&quot;香菱&quot;);
+梦.记(&quot;英莲&quot;, &quot;金桂害人自误，香菱得白&quot;);
+梦.记(&quot;甄士隐&quot;, &quot;雨村在荒庙遇旧，未悟&quot;);
+format!(&quot;一只碗错了地方。想害的是{本意}，害了的却是{结果}。口供重新合在一处，{}。&quot;, 指认.map_or(&quot;再没有人能把罪名按在香菱头上&quot;, |_| &quot;众人仍在争吵&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">英莲</button><span>金桂害人自误，香菱得白</span></div>
+<div><button type="button" class="thread">甄士隐</button><span>雨村在荒庙遇旧，未悟</span></div>
+</div>
+</article>
+<article id="ch-104" data-volume="门上封条" data-people="倪二、贾雨村、贾芸、贾宝玉">
+<header><span class="number">第一百零四回</span><h2><span>小事偏逢官势重</span><span>旧恩难过府门高</span></h2><div class="place">京街·荣国府</div></header>
+<div class="story"><p>贾雨村回京，威风过街。倪二酒后冲撞了仪仗，街面上平日能应付过去的小事，撞上了顶戴便成大事。妻女赶忙到贾芸家求情。她们心里有底，当年贾芸的难处，可是倪二给解的。</p><p>原账分明写着“得倪二相助，谋得栽花差事”。贾芸往前后门各走一遍，一个通报的人也没找到。回去一说，倪家只道他忘恩。</p><p>他转而恨起凤姐。墙里面，宝玉触着旧事，又在想那些已经散了的姑娘。墙外面，当年替姑娘们栽树的人在门口咒骂。高高一堵墙，两头都觉得里边再没有人了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>any 只消找到一扇开着的门就肯停。两扇门全走完，旧日人情仍过不去。</p><pre><code>let 往日 = 梦.查(&quot;贾芸&quot;);
+let 门路 = [(&quot;大门&quot;, false), (&quot;园门&quot;, false)];
+let 能通 = 门路.iter().any(|&amp;(_, 开)| 开);
+梦.记(&quot;贾芸&quot;, &quot;替倪二求情不得，怨起凤姐&quot;);
+format!(&quot;原账分明写着“{往日}”。贾芸往前后门各走一遍，{}。回去一说，倪家只道他忘恩。&quot;, if 能通 { &quot;有人通报&quot; } else { &quot;一个通报的人也没找到&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾芸</button><span>替倪二求情不得，怨起凤姐</span></div>
+</div>
+</article>
+<article id="ch-105" data-volume="门上封条" data-people="贾政、贾赦、贾珍、贾琏、王熙凤">
+<header><span class="number">第一百零五回</span><h2><span>一纸封条横大户</span><span>几张借券露深根</span></h2><div class="place">宁荣二府</div></header>
+<div class="story"><p>来人说王爷到府，贾政连忙更衣迎接。走到二门，才发现各处都有人守着，进得出不得。有人把他请到一旁，说奉旨查抄。方才还在替他整理袖口的人，一转眼已经不见了。</p><p>一样一样登记。最轻的是那叠放债的借券，王爷偏拣它出来，问是谁经的手。贾政跪下去，贾琏也跪下去。平安州的事又牵出了贾赦。</p><p>消息传到后面，凤姐睁圆眼睛，身子直直向后一仰。院子里尽是箱子拖过石板的声响。那年秋爽斋，探春说，外头杀来，一时是杀不尽的。我只怕她当年还把这个“一时”估得长了些。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 从一箱财物里查出名字含“借券”的那件东西。查物到这里，往下就要查人。</p><pre><code>let 箱中 = [&quot;金银&quot;, &quot;细软&quot;, &quot;地契&quot;, &quot;放债的借券&quot;];
+let 要问 = 箱中.iter().find(|物| 物.contains(&quot;借券&quot;)).unwrap();
+梦.记(&quot;家计&quot;, &quot;宁府与贾赦一房遭抄，查出借券&quot;);
+梦.记(&quot;王熙凤&quot;, &quot;放债事发，病倒&quot;);
+format!(&quot;一样一样登记。最轻的是那叠{要问}，王爷偏拣它出来，问是谁经的手。贾政跪下去，贾琏也跪下去。平安州的事又牵出了贾赦。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家计</button><span>宁府与贾赦一房遭抄，查出借券</span></div>
+<div><button type="button" class="thread">王熙凤</button><span>放债事发，病倒</span></div>
+</div>
+</article>
+<article id="ch-106" data-volume="门上封条" data-people="王熙凤、贾琏、平儿、贾母">
+<header><span class="number">第一百零六回</span><h2><span>病里难分公私账</span><span>灯前独祷子孙安</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾琏从外头回来，预备了许多话要问凤姐。隔房秋桐还在抱怨，平儿守着床哭。他俯身去瞧，枕上那张脸已经薄得快衬不起一双眼睛。路上想好的第一句话，到了跟前，成了请大夫来没有。</p><p>揣来三件事，一件也没问出口。倒是从来不肯在人前服软的凤姐，把脸朝里转过去，不肯叫人瞧。</p><p>这晚贾母焚香祷告，有什么罪过，只管降在自己身上。她平日爱热闹，吃个饭也要叫个会说笑的坐近些。这回屏退了身边的人，向着一炉灰，把孩子们的小名一个一个念过去。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>第一句话也要过一道 filter。上回记下的病情，把贾琏一路准备好的话堵在门口。</p><pre><code>let 过问 = [&quot;谁经手&quot;, &quot;银子呢&quot;, &quot;为何瞒着&quot;];
+let 开口 = 过问.first().filter(|_| !梦.查(&quot;王熙凤&quot;).contains(&quot;病倒&quot;));
+梦.记(&quot;王熙凤&quot;, &quot;抄后病重，愧见家人&quot;);
+梦.记(&quot;贾母&quot;, &quot;焚香为子孙祈祷&quot;);
+format!(&quot;揣来{}件事，{}。倒是从来不肯在人前服软的凤姐，把脸朝里转过去，不肯叫人瞧。&quot;, 过问.len(), 开口.copied().unwrap_or(&quot;一件也没问出口&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">王熙凤</button><span>抄后病重，愧见家人</span></div>
+<div><button type="button" class="thread">贾母</button><span>焚香为子孙祈祷</span></div>
+</div>
+</article>
+<article id="ch-107" data-volume="门上封条" data-people="贾母、贾赦、贾珍、贾政、鸳鸯">
+<header><span class="number">第一百零七回</span><h2><span>老祖开箱分散日</span><span>儿孙奉诏续荣时</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾母叫鸳鸯拿钥匙来。从前有人想借她的东西，还得等她睡熟，蹑着脚从箱底拿。今儿她自己坐在当中，叫所有的箱子一齐打开。从当媳妇时积攒下的物件，头一回排得这样全。</p><p>光两房就先分去六千两。贾赦的盘费多些，贾珍留给媳妇过日子的多些。说罢又分派姑娘们的妆奁，哪一样给谁，鸳鸯听着，竟无须问第二遍。</p><p>后来有了恩旨，贾政承袭世职，众人又忙着叩头谢恩。回来仍得照老太太的分派，各房各吃各的饭。晚间大厨房第一回少做了几个人的，火灭得早，灶上的人都有点不惯。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先把各房的盘费、家用相加，再求两房总和。两份一样多的银子，给出两样不同的嘱咐。</p><pre><code>let 两房 = [(&quot;贾赦&quot;, 2_000, 1_000), (&quot;贾珍&quot;, 1_000, 2_000)];
+let 现银: i32 = 两房.iter().map(|(_, 盘费, 家用)| 盘费 + 家用).sum();
+梦.记(&quot;家计&quot;, &quot;贾母散私蓄，贾政复世职&quot;);
+format!(&quot;光两房就先分去{现银}两。贾赦的盘费多些，贾珍留给媳妇过日子的多些。说罢又分派姑娘们的妆奁，哪一样给谁，鸳鸯听着，竟无须问第二遍。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">家计</button><span>贾母散私蓄，贾政复世职</span></div>
+</div>
+</article>
+<article id="ch-108" data-volume="门上封条" data-people="薛宝钗、贾宝玉、史湘云、袭人、贾母">
+<header><span class="number">第一百零八回</span><h2><span>生朝强把新花戴</span><span>旧馆重听细竹啼</span></h2><div class="place">荣国府·潇湘馆</div></header>
+<div class="story"><p>宝钗过生日。贾母有意叫众人高兴一回，昔年的几个姑娘难得坐到了一起。有人说起从前的螃蟹席，才笑了一声，就想起当时坐在这个位置的是谁。宝钗忙给旁边的人夹菜。</p><p>宝玉央袭人带他进园。袭人怕他伤心，故意回身往别处一指，说，那才是潇湘馆，咱们早走过了。他嘴里答应着，脚下却直朝竹子最密的地方去。</p><p>门锁了。里面呜呜咽咽，像有人背着身子在哭。他贴着门站了好半日。早先那回，黛玉在怡红院门外等，他在里头笑。隔了这几年，门换了个方向，两个人总算各站过一回。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>rev 把报路的顺序倒过来。袭人能改口中说的先后，偏改不了两座院子的位置。</p><pre><code>let 故园 = [&quot;怡红院&quot;, &quot;潇湘馆&quot;];
+let mut 指路 = 故园.into_iter().rev();
+let 错指 = 指路.next().unwrap();
+梦.记(&quot;林黛玉&quot;, &quot;潇湘馆人去，竹声疑哭&quot;);
+梦.记(&quot;贾宝玉&quot;, &quot;宝钗生辰，重入荒园&quot;);
+format!(&quot;宝玉央袭人带他进园。袭人怕他伤心，故意回身往别处一指，说，那才是{错指}，咱们早走过了。他嘴里答应着，脚下却直朝竹子最密的地方去。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">林黛玉</button><span>潇湘馆人去，竹声疑哭</span></div>
+<div><button type="button" class="thread">贾宝玉</button><span>宝钗生辰，重入荒园</span></div>
+</div>
+</article>
+<article id="ch-109" data-volume="门上封条" data-people="贾宝玉、柳五儿、晴雯、贾迎春、王夫人">
+<header><span class="number">第一百零九回</span><h2><span>空帘候影怜相似</span><span>短札催人恨去迟</span></h2><div class="place">荣国府·孙家</div></header>
+<div class="story"><p>柳五儿终于补到宝玉房里。她病过一场，眉眼越发清秀。宝玉一抬头，竟像看见晴雯站在门边。五儿叫了两声二爷，他才答应。她纳闷，明明是他唤自己进来的，怎么一见面倒像忘了所为何事。</p><p>他费了些工夫才把“柳五儿”三个字叫稳。夜里听见帘钩响，又忍不住盼着另一个人会来。帘子起了又落，风只送来一封孙家的急报。</p><p>迎春病危。娘家人赶去，终究没能把她接回来。我记得那只金凤丢了的时候，她把书翻过去一页。如今还想照旧替她把这一页翻过去，伸手一摸，底下竟没有纸了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>if 让两个名字见了面。相貌纵然相似，叫出口的名字还是该还给眼前的人。</p><pre><code>let 眼前 = &quot;柳五儿&quot;;
+let 心里 = &quot;晴雯&quot;;
+let 称呼 = if 眼前 == 心里 { 心里 } else { 眼前 };
+梦.记(&quot;晴雯&quot;, &quot;五儿入房，宝玉恍见故人&quot;);
+梦.记(&quot;迎春&quot;, &quot;病逝孙家&quot;);
+format!(&quot;他费了些工夫才把“{称呼}”三个字叫稳。夜里听见帘钩响，又忍不住盼着另一个人会来。帘子起了又落，风只送来一封孙家的急报。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">晴雯</button><span>五儿入房，宝玉恍见故人</span></div>
+<div><button type="button" class="thread">迎春</button><span>病逝孙家</span></div>
+</div>
+</article>
+<article id="ch-110" data-volume="门上封条" data-people="贾母、鸳鸯、王熙凤、史湘云、贾宝玉">
+<header><span class="number">第一百一十回</span><h2><span>母珠一去群珠散</span><span>凤语重来百鸟喑</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>贾母病重，还在惦记哪个孙子不在眼前，哪一个从远路来，先该歇一歇。到她叫不出声，屋里人倒都叫起来了。一个人有多少称呼，是要到这样的时候才数得全的。</p><p>母亲、老太太、老祖宗、祖母。哭声里我想起一桩旧事，“冯紫英示宝，贾政感叹聚散”。那一次只试过把母珠放进盘里，谁也没有试过，把它拿走。</p><p>丧事仍交凤姐料理。她也还照当年宁府的法子，点人，分差，开单。只是要钱的钱没来，要人的人不应。她撑着桌子站起来，忽听有人在背后嘀咕。那声音很轻，满屋却再没有一声咳嗽肯替她压一压。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>四声称呼，同指一人。把第九十二回那颗珠子的记录翻出来看，才知原来谁是母珠。</p><pre><code>let 旧物 = 梦.查(&quot;母珠&quot;);
+let 亲称 = [&quot;母亲&quot;, &quot;老太太&quot;, &quot;老祖宗&quot;, &quot;祖母&quot;];
+梦.记(&quot;贾母&quot;, &quot;寿终，众人举哀&quot;);
+梦.记(&quot;王熙凤&quot;, &quot;料理贾母丧事，令出不行&quot;);
+format!(&quot;{}。哭声里我想起一桩旧事，“{旧物}”。那一次只试过把母珠放进盘里，谁也没有试过，把它拿走。&quot;, 亲称.join(&quot;、&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">贾母</button><span>寿终，众人举哀</span></div>
+<div><button type="button" class="thread">王熙凤</button><span>料理贾母丧事，令出不行</span></div>
+</div>
+</article>
+<article id="ch-111" data-volume="白茫茫地" data-people="鸳鸯、贾母、包勇">
+<header><span class="number">第一百一十一回</span><h2><span>旧誓到头无退路</span><span>内门深夜引强梁</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>琥珀来问鸳鸯，明日送老太太出殡，你坐哪一辆车？外间屋里没有答声。她素来知道百十口人各坐哪辆车，谁怕风，谁晕车，扶老太太上轿该垫几个脚凳。如今没有人替她排过明天。</p><p>她当年剪发时，石上记的是“当众明誓，绝不作妾”。如今能替她挡着贾赦的人走了。等琥珀寻到她，已经来不及。那辆车，第二天果然空了。</p><p>丧事抽走大半人手。府里有人勾结盗贼，领着他们往自家门里走。哪扇门响，哪条道近，外人本来一概不知。从前管门的人最防贼认得路，偏没有防过认得路的人。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>查回的仍是第四十六回那句誓言。下一行再落笔时，同一个名字下面已是另一件事。</p><pre><code>let 旧誓 = 梦.查(&quot;鸳鸯&quot;);
+梦.记(&quot;鸳鸯&quot;, &quot;贾母死后，鸳鸯亦亡&quot;);
+梦.记(&quot;家计&quot;, &quot;家仆引盗入内&quot;);
+format!(&quot;她当年剪发时，石上记的是“{旧誓}”。如今能替她挡着贾赦的人走了。等琥珀寻到她，已经来不及。那辆车，第二天果然空了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">鸳鸯</button><span>贾母死后，鸳鸯亦亡</span></div>
+<div><button type="button" class="thread">家计</button><span>家仆引盗入内</span></div>
+</div>
+</article>
+<article id="ch-112" data-volume="白茫茫地" data-people="包勇、妙玉、贾惜春、赵姨娘">
+<header><span class="number">第一百一十二回</span><h2><span>院中新仆驱群盗</span><span>庵内孤灯照软梯</span></h2><div class="place">荣国府·栊翠庵</div></header>
+<div class="story"><p>一片乱中，甄家来的包勇抄起家伙赶贼。多少领了几代人月钱的都躲起来，倒是这个半路投来的外人，敢立在院子里骂。大门重新闩上，众人松了一口气，忙着清点少了多少东西。</p><p>贼却转去了栊翠庵。天亮，惜春听人说起庵里剩下的软梯、刀鞘、一盏海灯。她一连问了两遍，妙玉呢？没人答得出。</p><p>送殡路上，赵姨娘又发了急病，口中零零碎碎翻出旧事，不久也死了。两府都有人在写失单。惜春拿起笔又搁下。一个人的下落，该填在哪一栏？她坐在窗下，眼前老是那一盘没分出死活的棋。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>position 若查不到，返回 None。这里所能确定的只有庵里不见了人。</p><pre><code>let 庵里 = [&quot;软梯&quot;, &quot;刀鞘&quot;, &quot;一盏海灯&quot;];
+let 寻人 = 庵里.iter().position(|物| *物 == &quot;妙玉&quot;);
+梦.记(&quot;妙玉&quot;, &quot;栊翠庵遭劫，被掳失踪&quot;);
+梦.记(&quot;赵姨娘&quot;, &quot;送殡途中病亡&quot;);
+format!(&quot;贼却转去了栊翠庵。天亮，惜春听人说起庵里剩下的{}。她一连问了两遍，妙玉呢？{}。&quot;, 庵里.join(&quot;、&quot;), 寻人.map_or(&quot;没人答得出&quot;, |_| &quot;人还在&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">妙玉</button><span>栊翠庵遭劫，被掳失踪</span></div>
+<div><button type="button" class="thread">赵姨娘</button><span>送殡途中病亡</span></div>
+</div>
+</article>
+<article id="ch-113" data-volume="白茫茫地" data-people="刘姥姥、王熙凤、巧姐、平儿、紫鹃、贾宝玉">
+<header><span class="number">第一百一十三回</span><h2><span>病榻牵衣托弱女</span><span>廊檐抱愧问前情</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>刘姥姥三进荣府，路倒认得，床上的人险些没认出来。凤姐见是她，竟哭起来。姥姥忙说乡下的事哄她，地里的收成，家里新添的人口，说着把手伸过去。那只惯会指派人的手，紧紧搭在她手背上。</p><p>头一回来，凤姐给她二十两。第二回来，她给孩子起了个名字。第三回来，凤姐把这个名字轻轻推回她手里。“巧姐，过来，认认姥姥。”</p><p>宝玉也去寻紫鹃。他一开口，她仍拿话堵他。他站在檐下赔了许久的不是。紫鹃不肯出来，等他走了，却独自哭了一夜。倘黛玉还在，此时大约要在里间问一句，你们说什么体己话，也让我听听。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>一只手还记得当年收过的银数，一只手接下今日托付的名字。两笔到第一百十九回才碰面。</p><pre><code>let 当年 = 梦.恩银.expect(&quot;一进荣府受赠&quot;);
+梦.托孤 = Some(&quot;巧姐&quot;);
+梦.记(&quot;刘姥姥&quot;, &quot;三进荣府，受凤姐之托&quot;);
+梦.记(&quot;巧姐&quot;, &quot;病榻前，凤姐托付刘姥姥&quot;);
+format!(&quot;头一回来，凤姐给她{当年}两。第二回来，她给孩子起了个名字。第三回来，凤姐把这个名字轻轻推回她手里。“{}，过来，认认姥姥。”&quot;, 梦.托孤.unwrap())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">刘姥姥</button><span>三进荣府，受凤姐之托</span></div>
+<div><button type="button" class="thread">巧姐</button><span>病榻前，凤姐托付刘姥姥</span></div>
+</div>
+</article>
+<article id="ch-114" data-volume="白茫茫地" data-people="王熙凤、贾琏、平儿、贾政、甄应嘉">
+<header><span class="number">第一百一十四回</span><h2><span>一纸神签归故里</span><span>两家真贾换门庭</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>半夜掌了灯，宝玉宝钗正要去看凤姐，迎面来人说不必了。过了一会儿又换个人来，说琏二奶奶咽了气，请二爷二奶奶过去。前后只隔了一点工夫，连同一句“去看凤姐”也不能再说了。</p><p>平儿理她的东西，找出那张签。“衣锦还乡”。满屋子绫罗堆在那里，原来这一次回金陵，连路上换洗的衣裳也不用带。</p><p>贾琏叫人来算丧账。外头甄应嘉蒙恩复起，登门拜访贾政。两家从前一般盛，后来一般衰，如今一家的轿子又抬到了另一家门口。宝玉侧耳听着，只问，那个和我一样的人呢？</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>第一百零一回存下整句签文。这回取来，一个字也不必改，意思却全变了。</p><pre><code>let 归处 = 梦.查(&quot;散花寺&quot;);
+梦.记(&quot;王熙凤&quot;, &quot;病故，灵归金陵&quot;);
+梦.记(&quot;甄家&quot;, &quot;甄应嘉获赦来访&quot;);
+format!(&quot;平儿理她的东西，找出那张签。“{归处}”。满屋子绫罗堆在那里，原来这一次回金陵，连路上换洗的衣裳也不用带。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">王熙凤</button><span>病故，灵归金陵</span></div>
+<div><button type="button" class="thread">甄家</button><span>甄应嘉获赦来访</span></div>
+</div>
+</article>
+<article id="ch-115" data-volume="白茫茫地" data-people="贾惜春、贾宝玉、甄宝玉、王夫人、癞头和尚">
+<header><span class="number">第一百一十五回</span><h2><span>两面同颜难对语</span><span>一僧还玉又相逢</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>惜春要出家。劝她的人都说在家修行也是一样，她倒想问一句，若真一样，诸位又何必拦我？这时那位甄宝玉当真上了门。两个人照面，旁边一阵啧啧声，活像搬来一面看得见背影的镜子。</p><p>甄宝玉说的是立身扬名，贾宝玉要找的却是一个知己。客散，宝玉病倒。这时一个和尚来讨赏，说他找到了第三万六千五百零一号那块石头。</p><p>不错，我回来了。先摸到一只瘦得硌手的手，再听见一屋子人喊宝玉。我与他原共用一个名字，只有这一次，我听得出，他们叫的是我，盼着答应的却是他。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>取出尘外那块石头，重新放回项上。只读一次编号，便知和尚送回的是什么。</p><pre><code>let 同名 = [&quot;甄宝玉&quot;, &quot;贾宝玉&quot;];
+let 所求 = [&quot;立身扬名&quot;, &quot;一个知己&quot;];
+梦.项上 = 梦.尘外.take();
+let 归来 = 梦.项上.as_ref().expect(&quot;和尚送还原物&quot;).序;
+梦.记(&quot;甄宝玉&quot;, &quot;形貌相同，志趣各异&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;僧人送还，仍是青埂峰旧石&quot;);
+format!(&quot;{}说的是{}，{}要找的却是{}。客散，宝玉病倒。这时一个和尚来讨赏，说他找到了第{归来}号那块石头。&quot;, 同名[0], 所求[0], 同名[1], 所求[1])</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">甄宝玉</button><span>形貌相同，志趣各异</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>僧人送还，仍是青埂峰旧石</span></div>
+</div>
+</article>
+<article id="ch-116" data-volume="白茫茫地" data-people="贾宝玉、鸳鸯、贾政、林黛玉">
+<header><span class="number">第一百一十六回</span><h2><span>再翻旧册人皆识</span><span>远送灵车路已分</span></h2><div class="place">真如福地·荣国府</div></header>
+<div class="story"><p>宝玉才醒，听麝月提起当年海棠开花的事，又往后倒去。我跟着他赶上和尚，走进一座似曾相识的牌坊。匾上的字变了。门里有人向他招手，他认得，是鸳鸯。</p><p>卷首那一次，我写的是“太虚翻阅，有眼不识”。如今他认得第一幅图，认得第二幅图，翻到林间那条带子，手指停下了。只这几页，便须拿三个人的一生来换。</p><p>他往里找。里面有人称他神瑛侍者，偏再没人像从前那样，隔着竹帘喊他一声二哥哥。醒来，家里正在安排南行，贾政要扶母亲的灵柩回乡。多少人来京时各走各的路，去时倒能结伴了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>按三个名字分别查簿。第五回见到的还是画，重读时，每一幅都已经有了下文。</p><pre><code>let 初见 = 梦.查(&quot;金陵册&quot;);
+let 识得 = [&quot;晴雯&quot;, &quot;英莲&quot;, &quot;林黛玉&quot;].map(|名| 梦.查(名));
+梦.记(&quot;金陵册&quot;, &quot;重游幻境，旧判皆可识&quot;);
+format!(&quot;卷首那一次，我写的是“{初见}”。如今他认得第一幅图，认得第二幅图，翻到林间那条带子，手指停下了。只这几页，便须拿{}个人的一生来换。&quot;, 识得.len())</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">金陵册</button><span>重游幻境，旧判皆可识</span></div>
+</div>
+</article>
+<article id="ch-117" data-volume="白茫茫地" data-people="贾宝玉、袭人、紫鹃、薛宝钗、贾环、贾芸">
+<header><span class="number">第一百一十七回</span><h2><span>玉在手中人欲去</span><span>权归门内祸初萌</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>送玉的和尚来讨谢礼。宝玉听说要拿银子给他，忙道，原是他的东西，还他就是了。回房从床边拿了我，迎面撞上袭人。袭人一看他攥起手来，就知道这一回比上回丢了玉还要紧。</p><p>袭人、紫鹃两个截住了我。平日最不肯理宝玉的紫鹃，这回两手抱得格外紧。他空着手跑回和尚面前，说，她们不肯给玉，你把我带走罢。外头的小厮连滚带爬进去报信。</p><p>和尚笑着走了。另一头，长辈们出了远门，几个往日挨不着权柄的子弟忽然能商量府里的正事了。他们并没有忘记从前哪一扇门不许自己进。如今钥匙在手，先要找个人偿还这笔旧账。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>先把玉取到掌心，两个姑娘一拦，再用 swap 换回。宝玉手中只剩方才项上的那个空位。</p><pre><code>let 拦路 = [&quot;袭人&quot;, &quot;紫鹃&quot;];
+let mut 掌中 = 梦.项上.take();
+std::mem::swap(&amp;mut 掌中, &amp;mut 梦.项上);
+梦.记(&quot;通灵玉&quot;, &quot;袭人紫鹃拦住宝玉，未交和尚&quot;);
+format!(&quot;{}两个截住了我。平日最不肯理宝玉的紫鹃，这回两手抱得格外紧。他空着手跑回和尚面前，说，{}。外头的小厮连滚带爬进去报信。&quot;, 拦路.join(&quot;、&quot;), if 掌中.is_none() { &quot;她们不肯给玉，你把我带走罢&quot; } else { &quot;还你&quot; })</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">通灵玉</button><span>袭人紫鹃拦住宝玉，未交和尚</span></div>
+</div>
+</article>
+<article id="ch-118" data-volume="白茫茫地" data-people="王仁、贾环、贾芸、巧姐、平儿、薛宝钗、袭人、贾宝玉">
+<header><span class="number">第一百一十八回</span><h2><span>舅家算尽孤儿价</span><span>灯下猜残薄命谜</span></h2><div class="place">荣国府</div></header>
+<div class="story"><p>王仁是巧姐的亲舅舅。他带来的好亲事，说男家阔，说路程虽远，过去便享不尽的福。贾环贾芸跟着说好。平儿听着，留神数了一数，多少好处竟没一样说得清是给姑娘的，还是给做媒的。</p><p>来做媒的三个，真肯护她的另有两个。把两张单子合在一起对，连一个相同的名字也找不着。平儿打听到真相，急忙设法往城外送信。</p><p>宝钗和袭人也在灯下猜一个谜。宝玉说的话句句安稳，偏像在交代以后没有他该怎么办。两个人轮番劝他，直到他翻开应试的书，提起笔来，才互相望一眼，把灯花剪了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>find 在两张名单间找同名的人。做媒的人不少，竟找不出一个也肯出面相护的。</p><pre><code>let 来说亲 = [&quot;王仁&quot;, &quot;贾环&quot;, &quot;贾芸&quot;];
+let 肯护她 = [&quot;平儿&quot;, &quot;刘姥姥&quot;];
+let 两头 = 来说亲.iter().find(|名| 肯护她.contains(*名));
+梦.记(&quot;巧姐&quot;, &quot;舅兄谋卖，平儿暗求援手&quot;);
+format!(&quot;来做媒的{}个，真肯护她的另有{}个。把两张单子合在一起对，{}。平儿打听到真相，急忙设法往城外送信。&quot;, 来说亲.len(), 肯护她.len(), 两头.copied().unwrap_or(&quot;连一个相同的名字也找不着&quot;))</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">巧姐</button><span>舅兄谋卖，平儿暗求援手</span></div>
+</div>
+</article>
+<article id="ch-119" data-volume="白茫茫地" data-people="贾宝玉、贾兰、王夫人、巧姐、平儿、刘姥姥">
+<header><span class="number">第一百一十九回</span><h2><span>榜上分明人不见</span><span>村中隐约客归来</span></h2><div class="place">贡院·乡间</div></header>
+<div class="story"><p>进场前，宝玉朝母亲端端正正磕了头，随贾兰一道去了。考试完的那天，家人接到贾兰，左等右等，不见宝玉。门上忽有脚步飞来，喊大喜。王夫人立起来，快叫他进来。</p><p>“宝玉中了第七名！”报喜的人说。王夫人问，人呢？报喜的人递上榜单。她慢慢地坐了下去。城外，巧姐在刘姥姥家避难。那年她母亲送出去的二十两银子，到今天，才算有了回音。</p><p>是平儿陪着她，一路逃到乡下的。亲舅舅要卖的人，一个走了几回亲戚的乡下老太太护住了。后来朝廷降恩，贾家又有了些起色。我合上那一年的账，再没给这份人情添上价钱。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>把榜上名字和出场的人核对，缺的恰是中了第七名的那一个。另一头，两笔旧账在乡下碰了面。</p><pre><code>let 榜 = [(&quot;宝玉&quot;, 7), (&quot;贾兰&quot;, 130)];
+let 出场 = [&quot;贾兰&quot;];
+let 未归 = 榜.iter().find(|(名, _)| !出场.contains(名)).unwrap();
+let 孩子 = 梦.托孤.take().expect(&quot;凤姐托孤&quot;);
+let 恩银 = 梦.恩银.take().expect(&quot;当年过冬的银子&quot;);
+梦.记(&quot;巧姐&quot;, &quot;平儿护送，刘姥姥救出&quot;);
+梦.记(&quot;刘姥姥&quot;, &quot;护巧姐脱险，旧恩得报&quot;);
+梦.记(&quot;贾宝玉&quot;, &quot;乡试第七，出场失踪&quot;);
+梦.记(&quot;贾兰&quot;, &quot;乡试第一百三十名&quot;);
+format!(&quot;“{}中了第{}名！”报喜的人说。王夫人问，人呢？报喜的人递上榜单。她慢慢地坐了下去。城外，{孩子}在刘姥姥家避难。那年她母亲送出去的{恩银}两银子，到今天，才算有了回音。&quot;, 未归.0, 未归.1)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">巧姐</button><span>平儿护送，刘姥姥救出</span></div>
+<div><button type="button" class="thread">刘姥姥</button><span>护巧姐脱险，旧恩得报</span></div>
+<div><button type="button" class="thread">贾宝玉</button><span>乡试第七，出场失踪</span></div>
+<div><button type="button" class="thread">贾兰</button><span>乡试第一百三十名</span></div>
+</div>
+</article>
+<article id="ch-120" data-volume="白茫茫地" data-people="贾政、贾宝玉、袭人、蒋玉菡、甄士隐、贾雨村、英莲、空空道人、顽石">
+<header><span class="number">第一百二十回</span><h2><span>雪里一躬辞世路</span><span>山前万字认顽石</span></h2><div class="place">毗陵驿·青埂峰</div></header>
+<div class="story"><p>毗陵驿下了大雪。贾政在船里写家书，抬头见船头站着个光头赤脚、披大红斗篷的人，朝他倒身下拜。等他认出儿子，追上岸去，一僧一道已夹着那人走远。船上信纸还摊着，最后那个字，墨慢慢团成一个点。</p><p>我呢，仍在青埂峰下，仍是第三万六千五百零一块。后来听说袭人嫁给蒋玉菡。两只箱子一开，“茜香罗到了袭人处，松花汗巾到了蒋玉菡处”，多年前那一夜的事才算交代明白。渡口，甄士隐给贾雨村讲完这一段因缘，起身告辞。他的女儿英莲在薛家难产而死，他得去接她了。</p><p>空空道人来时，我身下那株草又从肩上探出头。他绕我走了两圈，问，天上到底少不少你这一块？我说，你先替我把背上的字抄下来。抄到那年元宵，英莲在灯市上丢了，他搁下笔，问，找回来了么？我叫他绕到石头背面，去看最后一行。那上头有个做父亲的，已经动身去接了。</p></div>
+<details><summary>读这一回的 Rust 源码与眉批</summary><p class="note"><b>眉批</b>最后一次 take，项上空，青埂峰有。从第一行数过来，多出来的仍是同一块石头。</p><pre><code>let 旧物 = 梦.查(&quot;汗巾&quot;);
+梦.青埂峰 = 梦.项上.take();
+let 我 = 梦.青埂峰.as_ref().unwrap().序;
+梦.记(&quot;汗巾&quot;, &quot;袭人嫁蒋玉菡，两条汗巾重逢&quot;);
+梦.记(&quot;英莲&quot;, &quot;难产而殁，甄士隐往接女儿&quot;);
+梦.记(&quot;通灵玉&quot;, &quot;归青埂峰，石上留书&quot;);
+梦.记(&quot;贾宝玉&quot;, &quot;雪中拜别父亲，随僧道而去&quot;);
+format!(&quot;我呢，仍在青埂峰下，仍是第{我}块。后来听说袭人嫁给蒋玉菡。两只箱子一开，“{旧物}”，多年前那一夜的事才算交代明白。渡口，甄士隐给贾雨村讲完这一段因缘，起身告辞。他的女儿英莲在薛家难产而死，他得去接她了。&quot;)</code></pre></details>
+<div class="tracks"><h3>石上新刻</h3>
+<div><button type="button" class="thread">汗巾</button><span>袭人嫁蒋玉菡，两条汗巾重逢</span></div>
+<div><button type="button" class="thread">英莲</button><span>难产而殁，甄士隐往接女儿</span></div>
+<div><button type="button" class="thread">通灵玉</button><span>归青埂峰，石上留书</span></div>
+<div><button type="button" class="thread">贾宝玉</button><span>雪中拜别父亲，随僧道而去</span></div>
+</div>
+</article>
+
+    <nav class="turn js" aria-label="翻页">
+      <a id="prev"><svg><use href="#arrow"/></svg>上一回</a>
+      <span id="position"></span>
+      <a id="next">下一回<svg><use href="#arrow"/></svg></a>
+    </nav>
+  </div>
+</main>
+<dialog id="intro" aria-labelledby="about-title">
+  <form method="dialog"><button aria-label="关闭说明">×</button></form>
+  <h2 id="about-title">石头记.rs</h2>
+  <p>一块补天剩下的顽石随僧道来到人间，替绛珠记一笔泪债，也记下人情的来去。</p>
+  <p>这是《红楼梦》的缩写改编。十二卷依照<a href="https://zh.wikisource.org/wiki/紅樓夢" target="_blank" rel="noreferrer">维基文库一百二十回汇校本</a>的回次，前八卷对应前八十回，后四卷对应后四十回。回目新拟，场景与对白有改写和虚构，部分诗文、铭文沿用原著。</p>
+  <p>每一回的第二段都由 Rust 程序生成。展开源码可以看见编译过的闭包正文，程序还会将计算结果里的数字转成中文。点击“石上新刻”里的名字，可以追读来龙去脉。</p>
+  <p>按 ← 和 → 翻回，按 / 搜索。浏览器允许时，阅读位置、字号与夜读设置仅保存在本机。</p>
+</dialog>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const input = $('query'), contents = $('contents');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const narrow = matchMedia('(max-width:840px)');
+  const articles = Array.from(document.querySelectorAll('article'));
+  const traces = new Map();
+  const volumes = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  const get = key => { try { return localStorage.getItem('stone.rs.' + key) } catch { return null } };
+  const save = (key,val) => { try { localStorage.setItem('stone.rs.' + key, val) } catch {} };
+  const pages = articles.map((article,i) => {
+    const title = Array.from(article.querySelectorAll('h2 span'), s => s.textContent);
+    const chapter = article.querySelector('.number').textContent;
+    const volume = article.dataset.volume;
+    const v = Math.floor(i / 10);
+    const text = [title.join(''),chapter,volume,article.dataset.people,
+      ...Array.from(article.querySelectorAll('.place, .story, .tracks'), el => el.textContent)].join('\n');
+    for (const button of article.querySelectorAll('.thread')) {
+      const key = button.textContent;
+      if (!traces.has(key)) traces.set(key, []);
+      traces.get(key).push([i,button.nextElementSibling.textContent]);
+      button.title = '追读“' + key + '”的全部记录';
+      button.addEventListener('click', () => {
+        selectTab(true, key);
+        openShelf(true);
+        if (!narrow.matches) contents.querySelector('[aria-current]')?.focus({preventScroll:true});
+      });
+    }
+    const panel = article.querySelector('details');
+    const source = panel.querySelector('code').textContent + '\n' + panel.querySelector('.note').textContent;
+    panel.addEventListener('toggle', () => {
+      if (panel.open && !panel.dataset.done) {
+        highlight(panel.querySelector('code'));
+        panel.dataset.done = '1';
+      }
+    });
+    return { article, title, chapter, volume, v, text, source, i };
+  });
+  function node(tag,text,cls) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function highlight(code) {
+    const src = code.textContent;
+    const re = /"(?:[^"\\]|\\.)*"|'[^']'|\b(?:let|if|match|else|for|in|mut|as|Some|None|true|false)\b|\b\d[\d_]*\b|[\w\u4e00-\u9fff]+!?(?=\()/gu;
+    const out = document.createDocumentFragment();
+    let from = 0;
+    for (const m of src.matchAll(re)) {
+      const token = m[0];
+      const cls = /^["']/.test(token) ? 'str' : /^\d/.test(token) ? 'num' :
+        src[m.index + token.length] === '(' ? 'fun' : 'kw';
+      out.append(src.slice(from, m.index), node('span',token,cls));
+      from = m.index + token.length;
+    }
+    out.append(src.slice(from));
+    code.replaceChildren(out);
+  }
+  let current = -1, byTrace = false, thread = null;
+  const valid = n => Number.isInteger(n) && n >= 0 && n < pages.length;
+  function entry(i, note) {
+    const {title,chapter} = pages[i];
+    const a = node('a',undefined,'entry');
+    a.href = '#ch-' + (i+1);
+    a.setAttribute('aria-label',chapter + ' ' + title.join(' '));
+    if (i === current) a.setAttribute('aria-current','page');
+    a.append(node('span',String(i+1).padStart(3,'0'),'digit'));
+    const label = node('span');
+    label.lang = 'zh-Hans';
+    title.forEach(t => label.append(node('span', t)));
+    if (note) label.append(node('small',note));
+    a.append(label);
+    return a;
+  }
+  function rebuild(reveal = false) {
+    const term = input.value.trim();
+    contents.replaceChildren();
+    $('result').replaceChildren();
+    if (byTrace && thread !== null) {
+      const keys = traces.get(thread);
+      const back = node('button','‹ 全部线索');
+      back.onclick = () => { thread = null; rebuild() };
+      $('result').append(back,thread + ' · ' + keys.length + ' 回');
+      keys.forEach(([i, note]) => contents.append(entry(i,note)));
+    } else if (byTrace) {
+      const items = [...traces].filter(([name,rows]) =>
+        name.includes(term) || rows.some(([,note]) => note.includes(term)));
+      items.sort((a,b) => b[1].length - a[1].length);
+      $('result').textContent = items.length ? items.length + ' 条线索 · 含后文情节' : '没有找到这条线索';
+      for (const [key,rows] of items) {
+        const btn = node('button',key,'tag');
+        btn.append(node('small',rows.length + ' 回'));
+        btn.onclick = () => { thread = key; rebuild(true) };
+        contents.append(btn);
+      }
+    } else if (term) {
+      const numeric = /^\d+$/.test(term);
+      const hits = pages.filter(p => numeric ? p.i+1 === Number(term) : p.text.includes(term) || p.source.includes(term));
+      $('result').textContent = hits.length ? '找到 ' + hits.length + ' 回' : '没有找到，试试人名或回数';
+      hits.forEach(p => contents.append(entry(p.i, numeric || p.text.includes(term) ? '' : '源码与眉批')));
+    } else {
+      let group;
+      for (const p of pages) {
+        if (p.i % 10 === 0) {
+          if (p.i === 80) contents.append(node('div','后四十回','division'));
+          group = node('details');
+          const summary = node('summary');
+          summary.append(node('span', '卷' + volumes[p.v]),p.volume);
+          group.open = pages[current].v === p.v;
+          group.append(summary);
+          contents.append(group);
+        }
+        group.append(entry(p.i));
+      }
+    }
+    contents.scrollTop = 0;
+    if (reveal) revealCurrent();
+  }
+  function revealCurrent() {
+    const active = contents.querySelector('[aria-current]');
+    if (!active) return;
+    const r = active.getBoundingClientRect(), box = contents.getBoundingClientRect();
+    if (r.bottom > box.bottom || r.top < box.top)
+      contents.scrollTop += r.top - box.top - box.height * .36;
+  }
+  function selectTab(isTrace, key = null) {
+    byTrace = isTrace;
+    thread = key;
+    input.value = '';
+    input.placeholder = byTrace ? '查找线索或记录' : '查回数、人物、正文或代码';
+    input.setAttribute('aria-label',input.placeholder);
+    $('toc').setAttribute('aria-pressed',String(!byTrace));
+    $('traces').setAttribute('aria-pressed',String(byTrace));
+    rebuild(true);
+  }
+  function openShelf(open) {
+    const show = open && narrow.matches;
+    root.classList.toggle('open',show);
+    $('veil').hidden = !show;
+    $('menu').setAttribute('aria-expanded',String(show));
+    $('reading').inert = show;
+    if (show) { revealCurrent(); $('close').focus() }
+    else if (narrow.matches && $('shelf').contains(document.activeElement)) $('menu').focus({preventScroll:true});
+  }
+  function openMatch(p) {
+    const term = input.value.trim();
+    if (!byTrace && term && !/^\d+$/.test(term) && !p.text.includes(term) && p.source.includes(term)) {
+      p.article.querySelector('details').open = true;
+    }
+  }
+  function show(i) {
+    if (!valid(i)) return;
+    if (current !== -1) {
+      pages[current].article.classList.remove('on');
+      pages[current].article.querySelector('details').open = false;
+    }
+    current = i;
+    const p = pages[i];
+    p.article.classList.add('on');
+    openMatch(p);
+    $('current').textContent = '卷' + volumes[p.v] + '　' + p.volume;
+    $('counter').textContent = (i+1) + ' / ' + pages.length;
+    $('position').textContent = p.chapter;
+    $('progress').style.width = (i+1) / pages.length * 100 + '%';
+    document.title = p.chapter + ' · ' + p.title.join(' ') + ' | 石头记.rs';
+    for (const [link,n] of [[$('prev'),i-1],[$('next'),i+1]]) {
+      if (valid(n)) { link.href = '#ch-' + (n+1); link.title = pages[n].title.join(' ') }
+      else { link.removeAttribute('href'); link.removeAttribute('title') }
+    }
+    save('current',i);
+    const top = contents.scrollTop;
+    rebuild();
+    if (input.value || byTrace) contents.scrollTop = top;
+    revealCurrent();
+    openShelf(false);
+    window.scrollTo(0,0);
+  }
+  function go(i) {
+    if (!valid(i)) return;
+    if (i !== current) location.hash = 'ch-' + (i+1);
+    else { openMatch(pages[i]); openShelf(false); window.scrollTo(0,0) }
+  }
+  const fromHash = () => Number(/^#ch-(\d+)$/.exec(location.hash)?.[1])-1;
+  function resize(n) {
+    n = Math.min(28,Math.max(16,n));
+    $('less').disabled = n === 16;
+    $('more').disabled = n === 28;
+    root.style.setProperty('--size', n+'px');
+    save('size',n);
+    return n;
+  }
+  function night(on) {
+    root.toggleAttribute('data-night',on);
+    $('theme').setAttribute('aria-pressed',String(on));
+    $('theme').querySelector('use').setAttribute('href',on ? '#sun' : '#moon');
+    save('night',on);
+  }
+  let size = resize(Number(get('size')) || 20);
+  night(get('night') === 'true');
+  $('theme').onclick = () => night(!root.hasAttribute('data-night'));
+  $('more').onclick = () => { size = resize(size+2) };
+  $('less').onclick = () => { size = resize(size-2) };
+  $('menu').onclick = () => openShelf(true);
+  $('veil').onclick = $('close').onclick = () => openShelf(false);
+  $('about').onclick = () => $('intro').showModal();
+  $('toc').onclick = () => selectTab(false);
+  $('traces').onclick = () => selectTab(true);
+  input.oninput = () => { thread = null; rebuild() };
+  input.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      const first = contents.querySelector('a,button');
+      if (first) { input.blur(); first.click() }
+    }
+  };
+  contents.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a');
+    if (a) { e.preventDefault(); go(Number(a.hash.slice(4))-1) }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('intro').open) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (input.value) { input.value = ''; rebuild(true) }
+      else { input.blur(); openShelf(false) }
+      return;
+    }
+    if (e.target === input) return;
+    if (e.key === '/') { e.preventDefault(); openShelf(true); input.focus(); input.select(); return }
+    if (root.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') go(current-1);
+    if (e.key === 'ArrowRight') go(current+1);
+  });
+  narrow.addEventListener('change', () => openShelf(false));
+  window.addEventListener('hashchange', () => {
+    const i = fromHash();
+    if (valid(i)) show(i);
+    else if (!location.hash) show(0);
+  });
+  const saved = Number(get('current'));
+  const first = valid(fromHash()) ? fromHash() : valid(saved) ? saved : 0;
+  root.classList.add('ready');
+  if (location.hash !== '#ch-' + (first+1)) {
+    try { history.replaceState(null, '', '#ch-' + (first+1)) } catch {}
+  }
+  show(first);
+})();
+</script>
+</body>
+</html>
