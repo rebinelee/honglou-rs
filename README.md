@@ -76,3 +76,8 @@ Copy-Item -LiteralPath .\target\release\honglou.exe -Destination .\book\honglou.
 | [tests/book.rs](tests/book.rs) | 逐回结构、双版本一致性、命令行及翻页测试 |
 
 每回的“起”和“合”是写定的叙述，“演”是生成第二段的闭包。排版时把其中的十进制数词转成中文。阅读页与终端按缩进从同一份卷文件提取“演”的内部代码，省去了外层的 `|梦| { … }`。单独复制这几行需要上下文，可以直接运行 `cargo run -- code 23` 对照结果。
+
+## 许可协议
+
+本项目原创代码、改编文本及相关文档采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。原著中已属公有领域的文字不受本项目许可证的新增限制；第三方材料仍适用各自原有的权利及许可条件。
+
